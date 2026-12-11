@@ -1,0 +1,46 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# MuJoCo & runtime logs / profiling
+MUJOCO_LOG.TXT
+*.log
+*.prof
+*.tmp
+
+# Raw video / screen captures & large temporary media
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+
+# Internal notes, archived prototypes, experiment results & local diagnostics
+RESEARCH_LOG.md
+VIDEO_SHOOT_GUIDE.md
+archive_invalidated_shortcuts/
+results/
+scripts/fix_wrist_wrap.py
+scripts/restore_eeprom_from_cache.py
+scripts/stage1_safe_probe.py
+scripts/stage1_single_joint_diag.py
+scripts/record_and_replay_mujoco.py
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

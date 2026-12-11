@@ -1,0 +1,41 @@
+# Living Hardware
+
+Embodied robotics experiments running **PAULA** (a strictly local spiking neural substrate from [arterialist/neuron-model](https://github.com/arterialist/neuron-model)) on a low-cost 6-DOF **SO-ARM100** desktop robot arm and in **MuJoCo** physics simulations — with no backpropagation, no pretraining, and no GPU.
+
+PAULA layers are imported from `../neuron-model/`.
+
+## What's Inside
+
+- **Living Mimosa Flower (`src/paula_flower_circuit.py`, `scripts/run_flower_physical.py`, `scripts/exp_flower_mujoco.py`):** A single unified 344-neuron PAULA spiking network running at `125 Hz` on CPU. The arm stands upright like a flower swaying in the breeze via spiking half-center CPGs, recoils smoothly in one stroke on light touch, regrows automatically through spike-frequency adaptation, and curls into resting sleep when its petals are pinched and held.
+- **Physical SO-ARM100 reflexes & continual learning (`scripts/exp_h1_*.py`, `scripts/exp_r*.py`):** Online self-motion learning on a laptop CPU, touch-triggered compliant reflexes verified by causal spike-zeroing lesions (`O_h = 0`), real-hardware zero-replay continual learning, and cue-free spiking rule switching.
+- **MuJoCo tabletop arm (`scripts/exp_v1_*.py`, `scripts/exp_s*.py`):** Vision-based reaching and prism-inversion adaptation, blind grasping across fragile/heavy/slippery objects, perturbation reflexes, and continual executive switching.
+- **MuJoCo humanoid (`scripts/exp_g*.py`):** Balance push recovery, asymmetric leg-fault adaptation, and obstacle-detour experiments on a 29-DOF Unitree G1 model.
+
+Every active experiment includes a causal spike-zeroing lesion control (`O_h = 0`) to confirm PAULA's spikes drive the behavior directly.
+
+## Quick Start (Physical Arm)
+
+Always run the read-only safety check before enabling motor torque:
+
+```bash
+# 1. Read-only check (calibration, Torque_Enable=0, voltage >= 4.6V, temperature)
+OMP_NUM_THREADS=2 .venv/bin/python scripts/exp_h1_human_tap_reflex.py --check
+
+# 2. Living Mimosa Flower (continuous interactive touch & petal-hold sleep)
+OMP_NUM_THREADS=2 .venv/bin/python scripts/run_flower_physical.py --continuous
+
+# 3. Interactive human-tap reflex + built-in spike-zeroing lesion
+OMP_NUM_THREADS=2 .venv/bin/python scripts/exp_h1_human_tap_reflex.py --label human_touch --phase2-s 18
+```
+
+## Hardware Safety Rules
+
+- Power the Waveshare STS3215 board with a **5V** barrel supply only (never 12V).
+- Motion is speed-capped, uses smooth table-clearing unfold/park trajectories, and parks automatically to `rest_pose` with `Torque_Enable = 0` on normal exit or `Ctrl+C`.
+
+## Directory Layout
+
+- `config/robot_config.json`: Serial port, calibration status, safety caps, and rest pose.
+- `src/`: Safe arm controller (`safe_so100.py`), unified Mimosa Flower circuit (`paula_flower_circuit.py`), MuJoCo environments, and embodied PAULA modules.
+- `scripts/`: Hardware and simulation experiment runners.
+- `assets/`: MuJoCo models for SO-ARM100 and Unitree G1.

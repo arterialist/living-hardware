@@ -1,0 +1,46 @@
+{
+  "robot_type": "so101_follower",
+  "robot_id": "paula_so100",
+  "port": "/dev/cu.usbmodem5AB90651211",
+  "baudrate": 1000000,
+  "calibration_status": "valid_eeprom_verified",
+  "power_notes": "5V external DC adapter on extender cord. Daisy-chain IR drop ~1.0 Ohm under heavy elbow_flex lift (~1027 mA); staggered joint unfold keeps rail healthy and motor temps <= 44 C.",
+  "rest_pose": {
+    "shoulder_pan": -4.53,
+    "shoulder_lift": 11.52,
+    "elbow_flex": 96.48,
+    "wrist_flex": 56.26,
+    "wrist_roll": 88.26,
+    "gripper": 2.89
+  },
+  "pre_park_pose": {
+    "shoulder_pan": -4.53,
+    "shoulder_lift": 11.52,
+    "elbow_flex": 68.48,
+    "wrist_flex": 24.26,
+    "wrist_roll": 88.26,
+    "gripper": 15.0
+  },
+  "stage1_5_closed_loop_benchmark": {
+    "bus_sync_read_ms_mean": 2.021,
+    "bus_sync_read_ms_p95": 2.091,
+    "paula_b1_window10_step_ms_mean": 5.546,
+    "combined_ms_mean": 7.567,
+    "achievable_closed_loop_hz": 132.2,
+    "parked_cleanly": true
+  },
+  "safety_limits": {
+    "default_max_speed_rad_s": 0.5,
+    "hard_max_speed_rad_s": 1.0,
+    "joint_margin_deg": 5.0,
+    "rest_tolerance_deg": 6.0,
+    "min_voltage_v_sustained": 3.6,
+    "max_temp_c": 58
+  },
+  "cameras": {
+    "external_usb": [],
+    "builtin": [
+      "FaceTime HD Camera"
+    ]
+  }
+}
