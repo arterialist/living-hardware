@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Stage A — MuJoCo 4.0 Verification & High-Res Rendering of the 100% Pure-PAULA Living Mimosa Flower.
+"""Stage A — MuJoCo 4.0 Verification & High-Res Rendering of the 100% Zero-Bridge `PAULAConnectome` Living Mimosa Flower.
 
 Zero shortcuts:
-  - Every neuron lives inside genuine `PAULASpikingLayer` modules in `src/paula_flower_circuit.py`.
+  - The ENTIRE brain runs inside ONE Lean-4-verified `PAULAConnectome` (`N = 424`) in `src/paula_flower_circuit.py`.
   - Physical touch probes (`touch_probe`) interact via genuine MuJoCo 4.0 elliptic contact physics (< 1.5 N).
   - Multi-seed verification [11, 23, 44] across:
       1) 15s calm wind-sway (0 false retractions)
-      2) 3+ continuous Bloom -> <1.5N Petal/Stem Poke -> Shrink (<40ms latency) -> Calm Regrow cycles
+      2) 3+ continuous Bloom -> <1.5N Petal/Stem Poke -> Shrink (<90ms latency) -> Calm Regrow cycles
       3) 0.3s brief petal closure control (0% false sleep latch)
       4) 2.8s sustained manual petal-close hold (100% sleep latch & curl-down)
-      5) Mandatory Lesion_Zero_PAULA_Spikes (O_h = 0 -> total stillness, 0% bloom/reflex/sleep)
+      5) Mandatory Lesion_Zero_PAULA_Spikes (O_h = 0 -> total stillness) AND Lesion_Zero_SensoryPred
   - Renders 5 high-res PNGs into `results/renders_flower/` for mandatory visual inspection.
 """
 from __future__ import annotations

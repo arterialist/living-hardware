@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Stage B — Physical White SO-ARM100 Living Mimosa Flower (`Mimosa pudica`) Controller.
 
-100% Pure-PAULA End-to-End Circuit:
-  - Uses `PAULAFlowerCircuit` (`src/paula_flower_circuit.py`) where EVERY brain population
-    is a genuine `PAULASpikingLayer` imported read-only from `neuron-model`:
-      1. `PAULA_SensoryPred` (B=1 plastic self-model cancelling calm wind-sway)
-      2. `PAULA_TouchNoci`   (4-stream proprioception: pos, smoothed vel, signed load, q_cmd-q_act lag)
-      3. `PAULA_BloomShrink` (competing BLOOM vs SHRINK w/ lateral inhibition + SFA regrowth)
-      4. `PAULA_WindCPG`     (4-axis half-center SFA breeze oscillator; 0% math.sin)
-      5. `PAULA_PetalSleepLatch` (slow-lambda latch: brief taps shrink->regrow; 2.5-3.0s hold sleeps)
-      6. `PAULA_MotorOut`    (agonist/antagonist motor units -> critically-damped twitch delta)
+100% Zero-Bridge `PAULAConnectome` End-to-End Circuit:
+  - Uses `UnifiedPAULAFlowerNet` (`src/paula_flower_circuit.py`) where the ENTIRE brain
+    is ONE Lean-4-verified `PAULAConnectome` (`N = 424` neurons) on ONE global clock:
+      1. `sensory_pred` (192) : E-I predictive sheet cancelling self-motion on comparators
+      2. `err_pos`/`err_neg` (72+72) : Bipolar sensory comparators w/ local B=1 anti-Hebbian `W_inh`
+      3. `touch_noci`    (24) : 6 joints x 4 graded nociceptors excited via `W_exc[err -> noci]`
+      4. `bloom`/`shrink` (8+8) : Competing upright vs protective bud retraction (SFA regrowth)
+      5. `wind_cpg`      (16) : 4-axis half-center SFA breeze oscillator (0% math.sin)
+      6. `sleep_latch`    (8) : Slow-lambda latch (~2.5-2.9s sustained petal-pinch -> sleep)
+      7. `motor_out`     (24) : Feldman agonist/antagonist motor units -> muscle-twitch delta
 
 Modes:
   --dry-sim            : Offline 80 Hz circuit verification (no serial port required).
@@ -59,6 +60,7 @@ _ADDR_P_COEFF = 21
 _ADDR_D_COEFF = 22
 _ADDR_TORQUE_ENABLE_REG = 40
 GRIPPER_PETAL_TORQUE_LIMIT = 180  # Soft flower petals (~17.6% torque): yields easily to light finger touch & tracks regrowth cleanly
+STEM_ELBOW_TORQUE_LIMIT = 780     # Compliant elbow ceiling (~76% torque): clears +616 free climb while preventing >=850 stall trips
 SOFT_PID = {
     "shoulder_pan": (13, 22),
     "shoulder_lift": (14, 24),
@@ -240,8 +242,8 @@ def run_physical_flower(
     max_temp_seen = 0
     parked_clean = False
 
-    def set_gripper_torque(limit: int) -> None:
-        arm._write2(MOTOR_IDS["gripper"], _ADDR_TORQUE_LIMIT, int(limit))
+    def set_joint_torque(joint_name: str, limit: int) -> None:
+        arm._write2(MOTOR_IDS[joint_name], _ADDR_TORQUE_LIMIT, int(limit))
 
     def set_soft_compliance_at_rest(restore: bool = False) -> None:
         """Apply/restore compliant PD gains safely ONLY while resting at desk (`Torque_Enable=0`)."""
@@ -297,8 +299,9 @@ def run_physical_flower(
         arm.move_to(wp_roll, speed_rad_s=0.26, min_duration=2.2)
         arm.move_to(wp_tall, speed_rad_s=0.28, min_duration=1.4)
 
-        # Relax gripper RAM torque slightly so human fingers can easily pinch petals shut for sleep!
-        set_gripper_torque(GRIPPER_PETAL_TORQUE_LIMIT)
+        # Relax gripper & elbow RAM torque limits for sensitive human touch and soft obstruction yield
+        set_joint_torque("gripper", GRIPPER_PETAL_TORQUE_LIMIT)
+        set_joint_torque("elbow_flex", STEM_ELBOW_TORQUE_LIMIT)
         # Brief 0.25s upright settle so unfold inertia vanishes before PAULA starts tick 1
         for _ in range(20):
             arm.read_telemetry(check_safety=True)
@@ -400,10 +403,11 @@ def run_physical_flower(
             if rem > 0:
                 time.sleep(rem)
     finally:
-        try:
-            set_gripper_torque(1023)
-        except Exception:
-            pass
+        for _jm in ("gripper", "elbow_flex"):
+            try:
+                set_joint_torque(_jm, 1023)
+            except Exception:
+                pass
         print("[Flower Physical] Parking safely -> table-clearing fold -> rest_pose -> Torque_Enable = 0...", flush=True)
         try:
             if not arm.aborted:
