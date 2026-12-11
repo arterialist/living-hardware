@@ -352,6 +352,10 @@ class UnifiedPAULAFlowerNet:
         self.prev_pred: torch.Tensor | None = None
         self.prev_z_sens: torch.Tensor | None = None
         self.mot_ema = torch.zeros(6, dtype=torch.float32)
+        self.mot_surge_glob = 0.0
+        self.mot_trail_petal = 0.0
+        self._trail_dec_glob = float(0.980 ** hz_scale)
+        self._trail_dec_petal = float(0.978 ** hz_scale)
         self.vel_ema = np.zeros(6, dtype=np.float32)
         self.prev_q_cmd_for_eff: np.ndarray | None = None
         self.dqc_ema = np.zeros(6, dtype=np.float32)
@@ -420,16 +424,18 @@ class UnifiedPAULAFlowerNet:
         e_dir = float((err * err).mean().item())
 
         # Local neuromodulated B=1 plasticity on Sensory-Predictive synapses
-        # Stem joints use smoothed global motor corollary discharge (so single CPG spikes never flash-erase
-        # gentle touches, while regrowth climbs track smoothly); gripper petals use partial postural coupling
-        # plus strong own-joint efference so slow gentle petal presses trigger immediately while 74% regrow
-        # settling tracks without self-retriggering!
+        # High-amplitude stroke corollary traces (`mot_surge_glob`, `mot_trail_petal`) are ZERO during calm
+        # wind swaying (preserving hair-trigger light-touch sensitivity!) and linger ~400-530ms right after
+        # active Shrink/Regrow strokes so deceleration settles cleanly even at quiet WindCPG turn-arounds!
         noci_cur = float(self.O[self.S_NOCI : self.E_NOCI].mean().item())
         mot_cur = 1.8 * float(torch.abs(self.mot_ema).max().item())
         mot_petal = 1.8 * float(torch.abs(self.mot_ema[5]).item()) + 0.35 * float(self.O[self.S_MOT + 20 : self.S_MOT + 24].mean().item())
+        self.mot_surge_glob = max(max(0.0, mot_cur - 0.45), self._trail_dec_glob * self.mot_surge_glob)
+        self.mot_trail_petal = max(mot_petal, self._trail_dec_petal * self.mot_trail_petal)
+        mot_eff_glob = mot_cur + self.mot_surge_glob
         if learn_sens and (not lesion_zero_spikes) and (not lesion_zero_sens_only) and (self.prev_z_sens is not None):
-            mg_stem = min(1.0, 2.2 * mot_cur)
-            mg_petal = min(1.0, 0.68 * mot_cur + 6.0 * mot_petal)
+            mg_stem = min(1.0, 2.2 * mot_eff_glob)
+            mg_petal = min(1.0, 0.68 * mot_eff_glob + 8.5 * self.mot_trail_petal)
             mg_24 = torch.tensor([mg_stem] * 5 + [mg_petal], dtype=torch.float32).repeat(4)
             eta_24 = 0.006 + (0.180 - 0.006) * mg_24
             mk_24 = 75.0 / (1.0 + 15.0 * mg_24)
