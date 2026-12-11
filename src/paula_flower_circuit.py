@@ -192,15 +192,19 @@ class UnifiedPAULAFlowerNet:
             self.sfa_dec_vec[self.S_NOCI : self.E_NOCI] = 0.80
             for j in range(6):
                 # Tighter unit0/unit1 coincidence pair so real light touches recruit >=2 units immediately
-                # while calibrated mult keeps calm wind-sway gravity ripples subthreshold!
-                gains = [1.35, 1.26, 1.12, 0.96] if j == 5 else [1.35, 1.24, 1.05, 0.82]
-                mult = 0.65 if j == 0 else (0.65 if j == 1 else (0.46 if j == 2 else (1.04 if j == 3 else (0.48 if j == 4 else 1.78))))
+                # while calibrated mult keeps calm wind-sway gravity ripples & regrow-settle relaxation subthreshold!
+                gains = [1.36, 1.32, 1.22, 1.05] if j == 5 else [1.35, 1.24, 1.05, 0.82]
+                mult = 0.65 if j == 0 else (0.65 if j == 1 else (0.46 if j == 2 else (1.04 if j == 3 else (0.48 if j == 4 else 1.20))))
+                w_pos = 0.05
+                w_vel = 0.14 if j == 5 else 0.24
+                w_load = 3.55 if j == 5 else 2.75
+                w_lag = 0.08 if j == 5 else 0.38
                 for u, gv in enumerate(gains):
                     ni = self.S_NOCI + 4 * j + u
-                    self.layer.u_i_info[48 + j, ni] = 0.05 * gv * mult
-                    self.layer.u_i_info[48 + 6 + j, ni] = 0.24 * gv * mult
-                    self.layer.u_i_info[48 + 12 + j, ni] = 2.75 * gv * mult
-                    self.layer.u_i_info[48 + 18 + j, ni] = 0.38 * gv * mult
+                    self.layer.u_i_info[48 + j, ni] = w_pos * gv * mult
+                    self.layer.u_i_info[48 + 6 + j, ni] = w_vel * gv * mult
+                    self.layer.u_i_info[48 + 12 + j, ni] = w_load * gv * mult
+                    self.layer.u_i_info[48 + 18 + j, ni] = w_lag * gv * mult
                 self.layer.W_rec[
                     self.S_NOCI + 4 * j : self.S_NOCI + 4 * (j + 1),
                     self.S_NOCI + 4 * j : self.S_NOCI + 4 * (j + 1),
@@ -416,17 +420,22 @@ class UnifiedPAULAFlowerNet:
         e_dir = float((err * err).mean().item())
 
         # Local neuromodulated B=1 plasticity on Sensory-Predictive synapses
-        # Corollary-discharge modulated: tracks single-joint sways & climb decelerations smoothly via
-        # per-joint max motor activity + unit-normalized sensory readout, while staying surprise-locked on touch!
+        # Stem joints use smoothed global motor corollary discharge (so single CPG spikes never flash-erase
+        # gentle touches, while regrowth climbs track smoothly); gripper petals use partial postural coupling
+        # plus strong own-joint efference so slow gentle petal presses trigger immediately while 74% regrow
+        # settling tracks without self-retriggering!
         noci_cur = float(self.O[self.S_NOCI : self.E_NOCI].mean().item())
-        mot_cur = float(self.O[self.S_MOT : self.E_MOT].mean().item()) + 1.8 * float(torch.abs(self.mot_ema).max().item())
+        mot_cur = 1.8 * float(torch.abs(self.mot_ema).max().item())
+        mot_petal = 1.8 * float(torch.abs(self.mot_ema[5]).item()) + 0.35 * float(self.O[self.S_MOT + 20 : self.S_MOT + 24].mean().item())
         if learn_sens and (not lesion_zero_spikes) and (not lesion_zero_sens_only) and (self.prev_z_sens is not None):
-            mot_gate = min(1.0, 2.2 * mot_cur)
-            eta_eff = 0.015 + 0.165 * mot_gate
-            mk_eff = 75.0 / (1.0 + 15.0 * mot_gate)
-            m_plast = 1.0 / (1.0 + mk_eff * e_dir + 20.0 * (1.0 - mot_gate) * noci_cur)
+            mg_stem = min(1.0, 2.2 * mot_cur)
+            mg_petal = min(1.0, 0.68 * mot_cur + 6.0 * mot_petal)
+            mg_24 = torch.tensor([mg_stem] * 5 + [mg_petal], dtype=torch.float32).repeat(4)
+            eta_24 = 0.006 + (0.180 - 0.006) * mg_24
+            mk_24 = 75.0 / (1.0 + 15.0 * mg_24)
+            m_plast_24 = 1.0 / (1.0 + mk_24 * e_dir + 20.0 * (1.0 - mg_24) * noci_cur)
             self.W_pred.add_(
-                (eta_eff * m_plast) * torch.outer(self.prev_z_sens, err) - 2e-4 * self.W_pred
+                torch.outer(self.prev_z_sens, (eta_24 * m_plast_24) * err) - 2e-4 * self.W_pred
             ).clamp_(-4.0, 4.0)
 
         # Assemble single 86-D external input vector for the ONE unified PAULASpikingLayer
