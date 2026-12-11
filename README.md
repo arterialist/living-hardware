@@ -1,12 +1,12 @@
 # Living Hardware
 
-Embodied robotics experiments running **PAULA** (a strictly local spiking neural substrate from [arterialist/neuron-model](https://github.com/arterialist/neuron-model)) on a low-cost 6-DOF **SO-ARM100** desktop robot arm and in **MuJoCo** physics simulations — with no backpropagation, no pretraining, and no GPU.
+Embodied robotics experiments running **PAULA** (a strictly local spiking neural substrate from [arterialist/neuron-model](https://github.com/arterialist/neuron-model)) on a low-cost 6-DOF **SO-ARM100** desktop robot arm and in **MuJoCo** physics simulations, with no backpropagation, no pretraining, and no GPU.
 
 PAULA layers are imported from `../neuron-model/`.
 
 ## What's Inside
 
-- **Living Mimosa Flower (`src/paula_flower_circuit.py`, `scripts/run_flower_physical.py`, `scripts/exp_flower_mujoco.py`):** A single unified 344-neuron PAULA spiking network running at `125 Hz` on CPU. The arm stands upright like a flower swaying in the breeze via spiking half-center CPGs, recoils smoothly in one stroke on light touch, regrows automatically through spike-frequency adaptation, and curls into resting sleep when its petals are pinched and held.
+- **Living Mimosa Flower (`src/paula_flower_circuit.py`, `scripts/run_flower_physical.py`, `scripts/exp_flower_mujoco.py`):** A single end-to-end 424-neuron `PAULAConnectome` running on one clock on CPU, with zero external Python predictive-error or plasticity bridges. The arm stands upright swaying in the breeze via spiking half-center CPGs, cancels its own self-motion online through inhibitory dendritic synapses, recoils smoothly on touch or mid-climb obstruction, regrows through spike-frequency adaptation, and curls into resting sleep when its petals are pinched.
 - **Physical SO-ARM100 reflexes & continual learning (`scripts/exp_h1_*.py`, `scripts/exp_r*.py`):** Online self-motion learning on a laptop CPU, touch-triggered compliant reflexes verified by causal spike-zeroing lesions (`O_h = 0`), real-hardware zero-replay continual learning, and cue-free spiking rule switching.
 - **MuJoCo tabletop arm (`scripts/exp_v1_*.py`, `scripts/exp_s*.py`):** Vision-based reaching and prism-inversion adaptation, blind grasping across fragile/heavy/slippery objects, perturbation reflexes, and continual executive switching.
 - **MuJoCo humanoid (`scripts/exp_g*.py`):** Balance push recovery, asymmetric leg-fault adaptation, and obstacle-detour experiments on a 29-DOF Unitree G1 model.
