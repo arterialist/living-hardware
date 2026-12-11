@@ -194,7 +194,7 @@ class UnifiedPAULAFlowerNet:
                 # Tighter unit0/unit1 coincidence pair so real light touches recruit >=2 units immediately
                 # while calibrated mult keeps calm wind-sway gravity ripples & regrow-settle relaxation subthreshold!
                 gains = [1.36, 1.32, 1.22, 1.05] if j == 5 else [1.35, 1.24, 1.05, 0.82]
-                mult = 0.65 if j == 0 else (0.65 if j == 1 else (0.46 if j == 2 else (1.04 if j == 3 else (0.48 if j == 4 else 1.20))))
+                mult = 0.65 if j == 0 else (0.65 if j == 1 else (0.54 if j == 2 else (1.04 if j == 3 else (0.48 if j == 4 else 1.20))))
                 w_pos = 0.05
                 w_vel = 0.14 if j == 5 else 0.24
                 w_load = 3.55 if j == 5 else 2.75
@@ -234,8 +234,9 @@ class UnifiedPAULAFlowerNet:
             self.layer.W_rec[self.S_SH : self.E_SH, self.S_BL : self.E_BL] = -0.35
             self.layer.W_rec[self.S_BL : self.E_BL, self.S_SH : self.E_SH] = -0.025
             # Mild corollary inhibition from active upward elbow climb (`n0, n1`) onto Shrink & elbow Noci
-            self.layer.W_rec[self.S_MOT + 10 : self.S_MOT + 12, self.S_SH : self.E_SH] = -0.25
-            self.layer.W_rec[self.S_MOT + 10 : self.S_MOT + 12, self.S_NOCI + 8 : self.S_NOCI + 12] = -0.22
+            # Tuned so normal gravity climbs stay calm while obstructed/blocked climbs yield promptly!
+            self.layer.W_rec[self.S_MOT + 10 : self.S_MOT + 12, self.S_SH : self.E_SH] = -0.20
+            self.layer.W_rec[self.S_MOT + 10 : self.S_MOT + 12, self.S_NOCI + 8 : self.S_NOCI + 12] = -0.10
 
             # 4. Unkillable Matsuoka Wind-Sway Half-Center CPG (296..311, 0% math.sin!)
             #    Continuous c=1 firing during active half-cycle + tonic asymmetry guarantees oscillation
@@ -411,7 +412,7 @@ class UnifiedPAULAFlowerNet:
 
         # Sensory-predictive target `obs_t` vs pure Efference+Kinematic predictor input `pred_in_t`
         # (Zero load/lag autocorrelation in predictor input so slow gentle human touches are NEVER erased!)
-        obs_t = np.concatenate([q_norm, vel_norm, np.clip(load_n, -3.0, 3.0), lag_norm]).astype(np.float32)
+        obs_t = np.concatenate([q_norm, vel_norm, np.clip(load_n, -4.5, 4.5), lag_norm]).astype(np.float32)
         pred_in_t = np.concatenate([qc_norm, dqc_norm, q_norm, vel_norm]).astype(np.float32)
         obs_tensor = torch.from_numpy(obs_t)
         pred_in_tensor = torch.from_numpy(pred_in_t)
@@ -437,7 +438,10 @@ class UnifiedPAULAFlowerNet:
             mg_stem = min(1.0, 2.2 * mot_eff_glob)
             mg_petal = min(1.0, 0.68 * mot_eff_glob + 8.5 * self.mot_trail_petal)
             mg_24 = torch.tensor([mg_stem] * 5 + [mg_petal], dtype=torch.float32).repeat(4)
-            eta_24 = 0.006 + (0.180 - 0.006) * mg_24
+            # Protect load channels from normalizing away physical obstruction above free-motion strain (~2.6)
+            strain_24 = torch.zeros(24, dtype=torch.float32)
+            strain_24[12:18] = torch.clamp(obs_tensor[12:18].abs() - 2.6, min=0.0)
+            eta_24 = (0.006 + (0.180 - 0.006) * mg_24) / (1.0 + 25.0 * strain_24)
             mk_24 = 75.0 / (1.0 + 15.0 * mg_24)
             m_plast_24 = 1.0 / (1.0 + mk_24 * e_dir + 20.0 * (1.0 - mg_24) * noci_cur)
             self.W_pred.add_(

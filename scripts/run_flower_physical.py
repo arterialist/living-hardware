@@ -332,7 +332,7 @@ def run_physical_flower(
             # Fast 18ms impulse EMA: preserves crisp 30-50ms kicks/taps while filtering 1-tick PWM jitter
             raw_load = np.array([frame.load_signed[m] for m in JOINT_ORDER], dtype=np.float32)
             load_ema = 0.50 * load_ema + 0.50 * raw_load
-            load_norm = np.clip(load_ema / LOAD_NORM_SCALE, -2.5, 2.5).astype(np.float32)
+            load_norm = np.clip(load_ema / LOAD_NORM_SCALE, -4.5, 4.5).astype(np.float32)
 
             tp0 = time.perf_counter()
             dq_cmd, st = brain.step(q_act, q_cmd, dq_act, load_norm, learn_sens=True)
