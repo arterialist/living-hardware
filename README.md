@@ -4,6 +4,12 @@ Embodied robotics experiments running **PAULA** (a strictly local spiking neural
 
 PAULA layers are imported from `../neuron-model/`.
 
+## Limits of the arm experiments
+
+The arm has **not demonstrated visual self-recognition or a learned body model**. These experiments are engineering controls. In the [joint-angle study](TWINS_REPORT.md), counting sideways excursions alone identified the active arm in 253 of 256 comparisons. The agent received encoder readings. It had no camera.
+
+The [optical experiment](GLASS.md) gives two simulated arms a shared reflected image. The designer supplies the motor rhythms, two active axes per arm, a fixed prediction interval, a separate moving average for each command and pixel, and a preference for restoring missing light. The [experimenter compares the two bodies](SWITCH.md) in physical copies. Even perfect agreement in this comparison would leave open whether the agent learned a representation of its body or used one to act.
+
 ## Current research in simulation
 
 [Which arm can PAULA move?](mirror-replay/README.md) is an offline 3D replay of simulated joint motion, neural forecasts and interventions on a single feedback event. The [mirror study](MIRROR_STUDY.md) tests which of two encoder streams the arm learns to trust. The [synchronized pair study](TWINS.md) gives the recording the same starting rhythm as the acting arm. These are proprioceptive tests in MuJoCo.

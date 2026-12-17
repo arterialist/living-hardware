@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Two arms in a mirror · PAULA</title>
+  <style>%%CSS%%</style>
+</head>
+<body>
+  <div id="boot" role="status">Checking the optical recording…</div>
+  <main hidden>
+    <header>
+      <span class="brand">
+        <svg viewBox="0 0 40 30" width="38" height="28" aria-hidden="true">
+          <path d="M2 19h7l4-12 7 18L27 4l4 15h7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+        </svg>
+        PAULA
+      </span>
+      <div class="topic">Embodiment</div>
+      <span class="tag">MuJoCo replay</span>
+      <button id="guide"><i data-icon="info"></i>Experiment</button>
+    </header>
+    <section id="intro" aria-labelledby="question">
+      <div>
+        <h1 id="question">Two arms in a mirror</h1>
+        <p id="explain">Both arms are powered. Two brains see the same mirror. At 96 seconds, their motor cables switch.</p>
+      </div>
+      <div id="pick">
+        <select id="trial" aria-label="Recording"></select>
+        <button id="blind" class="primary">Try it blind</button>
+      </div>
+    </section>
+    <div id="instrument">
+      <div id="scene">
+        <canvas id="world" aria-label="Observer view of two SO-100 arms, a common camera and a plane mirror"></canvas>
+        <div id="zoom" hidden>
+          <canvas id="large" width="48" height="28" aria-label="Exact grayscale mirror image at native resolution"></canvas>
+        </div>
+        <div id="views" role="group" aria-label="View">
+          <button data-view="room" aria-pressed="true">Room</button>
+          <button data-view="optical" aria-pressed="false">Light path</button>
+          <button data-view="camera" aria-pressed="false">Camera</button>
+        </div>
+        <button id="reset" aria-label="Reset view" title="Reset view"><i data-icon="reset"></i></button>
+        <div id="mirror-label" class="tagline">Mirror</div>
+        <div id="eye-label" class="tagline">Camera</div>
+        <div class="station" id="left"></div><div class="station" id="right"></div>
+        <div id="caption"></div>
+        <button id="expand" aria-label="Expand replay" title="Expand replay"><i data-icon="expand"></i></button>
+      </div>
+      <aside aria-label="Neural evidence">
+        <div id="receptor">
+          <div class="line"><h2>Shared camera</h2><span>48 × 28</span></div>
+          <div id="raw-wrap">
+            <canvas id="raw" tabindex="0" width="48" height="28" role="img" aria-label="Camera pixels. Select one with a pointer or use arrow keys to trace its light path."></canvas>
+            <span id="target" hidden></span>
+          </div>
+          <p id="pixel">Select a pixel to trace its reflection.</p>
+        </div>
+        <section id="maps">
+          <div class="line">
+            <h2>Predictions</h2>
+            <select id="mode" aria-label="Map to display">
+              <option value="vary">Differences</option>
+              <option value="0">Lead 1</option><option value="1">Lead 2</option>
+              <option value="2">Lead 3</option><option value="3">Lead 4</option>
+              <option value="4">Pause</option><option value="lost">Misses</option>
+              <option value="trace">Traces</option>
+            </select>
+          </div>
+          <div class="pair">
+            <div class="a">
+              <div class="lead"><b>A</b><span id="arm0"></span></div>
+              <canvas width="48" height="28" id="map0" aria-label="First brain"></canvas>
+              <div id="motor0"></div>
+            </div>
+            <div class="b">
+              <div class="lead"><b>B</b><span id="arm1"></span></div>
+              <canvas width="48" height="28" id="map1" aria-label="Second brain"></canvas>
+              <div id="motor1"></div>
+            </div>
+          </div>
+          <p id="legend">Color marks pixels predicted to differ between movements.</p>
+        </section>
+        <section id="challenge" hidden>
+          <h2 id="prompt">Which arm receives this output?</h2>
+          <div id="pulses"></div>
+          <div class="pair">
+            <button id="answerLeft">Left</button>
+            <button id="answerRight">Right</button>
+          </div>
+          <p id="outcome" aria-live="polite"></p>
+          <button id="another" class="primary" hidden>Next pair</button>
+        </section>
+      </aside>
+      <div id="transport">
+        <button class="primary" id="play" aria-label="Play"><i data-icon="play"></i></button>
+        <button id="prev" aria-label="Previous exposure" title="Previous exposure"><i data-icon="prev"></i></button>
+        <button id="next" aria-label="Next exposure" title="Next exposure"><i data-icon="next"></i></button>
+        <div class="time"><strong id="now"></strong> <span id="until">/ 4:48</span></div>
+        <div id="scrub">
+          <input id="clock" type="range" value="0" min="0" max="71999" step="1" aria-label="Time">
+          <div id="jumps">
+            <button data-tick="0">Start</button>
+            <button data-tick="24000">Switch</button>
+            <button data-tick="48000">Return</button>
+          </div>
+        </div>
+        <select id="speed" aria-label="Replay speed">
+          <option>0.25×</option><option>0.5×</option><option>1×</option>
+          <option>2×</option><option selected>4×</option><option>8×</option><option>16×</option>
+        </select>
+      </div>
+    </div>
+    <section id="inspect" aria-label="Selected pixel" hidden>
+      <div>
+        <h2 id="coordinate"></h2>
+        <p id="exposure"></p>
+        <p id="location"></p>
+      </div>
+      <div class="predicted">
+        <table>
+          <caption id="when"></caption>
+          <thead><tr><th scope="col">Brain</th><th scope="col">L1</th><th scope="col">L2</th><th scope="col">L3</th><th scope="col">L4</th><th scope="col">Pause</th></tr></thead>
+          <tbody id="predicted"></tbody>
+        </table>
+        <p>Each entry is a forecast for this pixel. Select a column to inspect the whole image.</p>
+      </div>
+      <button id="unpick" aria-label="Clear pixel"><i data-icon="close"></i></button>
+    </section>
+    <div id="note" role="status" aria-live="polite"></div>
+    <article id="record">
+      <section id="forecast" class="panel">
+        <div>
+          <div class="kicker">01 / Body assignment</div>
+          <h2>Do the predictions follow the cables?</h2>
+          <p>For each body, replay the same instant with four different motor commands. Compare the resulting changes in the mirror to each brain’s forecasts.</p>
+          <p>Dots above zero favor the right arm. Dots below favor the left. The colored bars mark the real wiring. Select a dot to inspect that instant.</p>
+        </div>
+        <div>
+          <div class="line">
+            <div class="key"><b class="a">● A</b> <b class="b">◆ B</b></div>
+            <span id="probeRead"></span>
+          </div>
+          <canvas tabindex="0" id="plot" role="img" aria-label="Right minus left forecast agreement in pixels. Use arrow keys for the next or previous measurement."></canvas>
+          <div id="axis"></div>
+        </div>
+      </section>
+      <section class="panel" id="fork">
+        <div>
+          <div class="kicker">02 / Causal intervention</div>
+          <h2>Did visual feedback change a movement?</h2>
+          <p>In a copy of the same brain, interrupt one packet of visual feedback. Then put the alternative command into a copy of the physical world, keeping the partner’s motor commands fixed. This isolates the command’s effect.</p>
+          <p id="forkRule"></p>
+        </div>
+        <div>
+          <div class="line" id="choiceLine">
+            <select id="choice" aria-label="Movement comparison"></select>
+            <button id="seek">Go to event <i data-icon="forward"></i></button>
+          </div>
+          <div class="pair pictures">
+            <figure><canvas width="48" height="28" id="before"></canvas><figcaption id="command"></figcaption></figure>
+            <figure><canvas width="48" height="28" id="after"></canvas><figcaption id="alternative"></figcaption></figure>
+          </div>
+          <p id="gain"></p>
+        </div>
+      </section>
+      <section class="panel" id="study">
+        <div>
+          <div class="kicker">03 / Whole study</div>
+          <h2>What holds up across pairs?</h2>
+        </div>
+        <div id="results"></div>
+      </section>
+    </article>
+    <footer>
+      <span id="custody"></span>
+      <button id="methods">Recording details</button><button id="legal">Credits</button>
+    </footer>
+  </main>
+  <dialog>
+    <button id="close" aria-label="Close"><i data-icon="close"></i></button>
+    <div id="instructions">
+      <h2>Two brains, one image</h2>
+      <p>Each simulated SO-100 has its own PAULA connectome. The two brains see the same 1,344 grayscale values every 96 ms. Each value drives a receptor that spikes at 128 or above. A single startup pulse is their only other external neural input.</p>
+      <p>One network per animal runs at 250 ticks per second. Four outgoing spike trains drive opposing directions of base pan and shoulder pitch. The other joints have passive springs and damping. The brains receive no joint angles, cable map, phase, object masks or rewards.</p>
+      <h3>What is the mirror?</h3>
+      <p>A pinhole camera points at a plane mirror. A ray from each pixel hits the glass, reflects, and samples the first surface it reaches. Select a camera pixel to follow the path. The studio view, lighting, camera housing, labels and traces are illustrations for you. Camera mode shows the recorded values enlarged without smoothing.</p>
+      <h3>What does PAULA learn?</h3>
+      <p>There are five possible commands, including pause. Each has a separate moving average for every pixel. The 6,720 values change with experience. The designer chose the commands, sampling interval, motion rhythms and the rule that favors restoring missing light. These averages have no entry for pose or viewpoint.</p>
+      <p>The plots compare predictions with results from physical copies after the run. Neither brain receives those scores. Even a perfect match would leave open whether the agent had learned a model of its body. This simulation has no mark test or self-recognition report.</p>
+      <h3>Explore</h3>
+      <p>Drag to rotate and scroll or pinch to zoom. Space toggles playback. The arrow keys step through exposures. The 3D model uses recorded joint samples every 32 ms. Light path mode holds the exact pose at exposure. Motor displays follow the 4 ms neural clock.</p>
+      <div id="receipt"></div>
+    </div>
+    <div id="licenses" hidden><h2>Credits and licenses</h2><pre>%%LEGAL%%</pre></div>
+  </dialog>
+  %%DATA%%
+  <script>%%JS%%</script>
+</body>
+</html>

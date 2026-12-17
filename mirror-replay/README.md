@@ -35,3 +35,19 @@ The exporter recomputes the aggregate report before selecting examples. The firs
 The exporter reconstructs poses from the six joint angles at each encoder sample, including the penultimate substep of mechanical settling. Each new simulated branch reproduces its full signed checksum, including physical state, motor and neural histories. The unchanged electrical instrument delays reliability reports by two ticks and compensates at the next coincidence. The launch checks compare continuous poses at 25 times per trajectory against MuJoCo, every digital angle against the corresponding continuous pose, every command start against its proposal and acceptance, and all matched forecast inputs against subsequent support. `verify.js` injects known bad data. It must reject them. The embedded checksum tests file integrity. It conveys no proof of authorship.
 
 The [SO-ARM100](../assets/trs_so_arm100/README.md) model and its license travel with the meshes. Translucent posts, a ruler on the table, materials, lighting and viewpoint are presentation choices. The visible probes are part of the simulated body. No display channels feed the neurons.
+
+## Optical calibration replay
+
+The [optical control](../GLASS.md) uses measured grayscale reflections. The brain has one moving average per command and photosite. A viewer can inspect the light path, these predictions and the consequences of one interrupted signal. The observer computes the assignment after the run. This does not demonstrate visual self-recognition, use of a body representation or a physical robot.
+
+The supported example is the excluded calibration pair from [SWITCH.md](../SWITCH.md). Keep the original paired receipts and the locked source packages. From the frozen arm package with `PYTHONPATH` and thread limits as above, set `tools` to the arm checkout containing the viewer and `base` to the experiment directory. The destinations must be new.
+
+```sh
+python -B "$tools/scripts/glass_playback.py" "$base/data" "$base/optics" --pilot
+cd "$tools/mirror-replay"
+npm ci --ignore-scripts
+node check-glass.js "$base/optics"
+node build-glass.js "$base/optics" "$base/Through-the-mirror-pilot.html"
+```
+
+Open the HTML locally. Select a pixel to inspect its path and compare the camera image with the display of the simulated room. The separate study export requires every registered pair, both execution orders and matching analysis. The calibration example is excluded from that analysis.
