@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dynamic PAULA Mirror Self-Recognition (Study M1) — Interactive 3D Replay</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111c33;
+      --border: #233252;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --b0: #3b82f6;
+      --b1: #14b8a6;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    header .meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      min-height: 0;
+    }
+    #stage-wrap {
+      position: relative;
+      background: radial-gradient(circle at 50% 30%, #1e293b 0%, #0b1220 100%);
+      min-height: 0;
+    }
+    #stage { width: 100%; height: 100%; display: block; }
+    .hud-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      pointer-events: none;
+    }
+    aside {
+      border-left: 1px solid var(--border);
+      background: var(--panel);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    canvas.retina {
+      width: 100%;
+      aspect-ratio: 26 / 16;
+      image-rendering: pixelated;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .map-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .map-label {
+      font-size: 11px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .b0-txt { color: #60a5fa; }
+    .b1-txt { color: #2dd4bf; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .kv {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 8px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .kv span:nth-child(odd) { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dynamic PAULA Mirror Self-Recognition (Study M1) — 3D Replay</h1>
+    <div class="meta" id="header-meta">Loading replay...</div>
+  </header>
+
+  <main>
+    <div id="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div class="hud-badge" id="hud-phase">Phase: —</div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Replay Sequence</h2>
+        <div class="tabs" id="clip-tabs">
+          <button data-clip="main" class="active">Full 90s (P1 → Swap → Return)</button>
+          <button data-clip="arm0_cobalt">Mark: Arm 0 (Cobalt)</button>
+          <button data-clip="arm1_emerald">Mark: Arm 1 (Emerald)</button>
+        </div>
+        <div class="tabs" style="margin-top:8px" id="phase-jumps">
+          <button data-jump="0">P1 Discovery (0s)</button>
+          <button data-jump="30">P2 Hidden Swap (30s)</button>
+          <button data-jump="60">P3 Return (60s)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Shared RGB Mirror Retina (26×16)</h2>
+        <canvas id="c-retina" class="retina" width="26" height="16"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Online Plastic Agency Maps (7×12)</h2>
+        <div class="map-row">
+          <div>
+            <div class="map-label"><span class="b0-txt">Brain 0</span><span id="b0-own">—</span></div>
+            <canvas id="c-b0" class="retina" width="12" height="7"></canvas>
+          </div>
+          <div>
+            <div class="map-label"><span class="b1-txt">Brain 1</span><span id="b1-own">—</span></div>
+            <canvas id="c-b1" class="retina" width="12" height="7"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Telemetry</h2>
+        <div class="kv">
+          <span>Active cable routing</span><span id="t-route">—</span>
+          <span>Optical mark</span><span id="t-mark">none</span>
+          <span>SelfSurprise spikes (B0 / B1)</span><span id="t-ss">0 / 0</span>
+          <span>Arm 0 joints (pan, pitch)</span><span id="t-q0">—</span>
+          <span>Arm 1 joints (pan, pitch)</span><span id="t-q1">—</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <button id="btn-play">Pause</button>
+    <input id="scrubber" type="range" min="0" max="1" value="0" />
+    <span id="t-clock">0.0s / 0.0s</span>
+    <label style="display:flex;align-items:center;gap:6px">
+      Speed
+      <select id="speed">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+    </label>
+  </footer>
+
+  <script src="./m1_replay_data.js"></script>
+  <script type="module">
+    import * as THREE from './node_modules/three/build/three.module.js';
+
+    const data = window.M1_REPLAY;
+    if (!data) {
+      document.getElementById('header-meta').textContent =
+        'Missing m1_replay_data.js — run: python scripts/mirror_m1_export.py';
+      throw new Error('Missing M1_REPLAY data');
+    }
+
+    document.getElementById('header-meta').textContent =
+      `Held-Out Dyad ${data.dyad_id} | Seeds ${data.seeds.join('/')} | 6,069 PAULA neurons/brain`;
+
+    // Three.js scene setup
+    const canvas = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+
+    const camera = new THREE.PerspectiveCamera(44, 1, 0.05, 10);
+    camera.position.set(0.0, 0.56, 0.92);
+    camera.lookAt(0.0, 0.18, -0.20);
+
+    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x334155, 1.2));
+    const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.8);
+    dirLight.position.set(-0.6, 1.1, 0.7);
+    scene.add(dirLight);
+
+    // Table surface
+    const table = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.0, 1.6),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+    );
+    table.rotation.x = -Math.PI / 2;
+    scene.add(table);
+
+    // Planar mirror at z = -0.675 (MuJoCo y -> Three.js -z, MuJoCo z -> Three.js +y)
+    const mirrorZ = -0.675;
+    const mirrorFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.94, 0.45, 0.015),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.12, transparent: true, opacity: 0.25 })
+    );
+    mirrorFrame.position.set(0, 0.22, mirrorZ);
+    scene.add(mirrorFrame);
+    const mirrorEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.94, 0.45, 0.016)),
+      new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+    );
+    mirrorEdges.position.copy(mirrorFrame.position);
+    scene.add(mirrorEdges);
+
+    // Colorful studio backdrop tiles behind arms (z = +0.42 in Three.js)
+    const tilePalette = [0xe51919, 0x193deb, 0x19d638, 0xebcc19];
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 9; c++) {
+        const tile = new THREE.Mesh(
+          new THREE.BoxGeometry(0.115, 0.085, 0.012),
+          new THREE.MeshStandardMaterial({ color: tilePalette[(r * 3 + c) % 4], roughness: 0.75 })
+        );
+        tile.position.set((c - 4) * 0.12, 0.06 + r * 0.09, 0.42);
+        scene.add(tile);
+      }
+    }
+
+    // Moving colored distractor bar behind arms
+    const distractor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 0.12, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xeb1414, roughness: 0.4 })
+    );
+    distractor.position.set(0, 0.22, 0.26);
+    scene.add(distractor);
+
+    // Build articulated SO-ARM100 kinematic rig (real + virtual mirror reflection)
+    function makeArmRig(xPos, accentHex, opacity = 1.0) {
+      const root = new THREE.Group();
+      root.position.set(xPos, 0.0, 0.0);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, transparent: opacity < 1, opacity });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, transparent: opacity < 1, opacity });
+      const ringMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.35, transparent: opacity < 1, opacity });
+
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.05, 20), bodyMat);
+      base.position.y = 0.025;
+      root.add(base);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.057, 0.006, 8, 24), ringMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.05;
+      root.add(ring);
+
+      const panPivot = new THREE.Group();
+      panPivot.position.y = 0.06;
+      root.add(panPivot);
+
+      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.06, 0.055), jointMat);
+      shoulder.position.y = 0.03;
+      panPivot.add(shoulder);
+
+      const pitchPivot = new THREE.Group();
+      pitchPivot.position.y = 0.065;
+      panPivot.add(pitchPivot);
+
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.12, 0.038), bodyMat);
+      upper.position.y = 0.06;
+      pitchPivot.add(upper);
+
+      const elbowPivot = new THREE.Group();
+      elbowPivot.position.y = 0.125;
+      pitchPivot.add(elbowPivot);
+
+      const lower = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.12, 0.032), bodyMat);
+      lower.position.y = 0.06;
+      elbowPivot.add(lower);
+
+      const wrist = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.045, 0.036), jointMat);
+      wrist.position.y = 0.125;
+      elbowPivot.add(wrist);
+
+      const markMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.036, 20, 14),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })
+      );
+      markMesh.position.y = 0.125;
+      markMesh.visible = false;
+      elbowPivot.add(markMesh);
+
+      const jawL = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.055, 0.014), bodyMat);
+      jawL.position.set(-0.015, 0.17, 0);
+      const jawR = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.055, 0.014), bodyMat);
+      jawR.position.set(0.015, 0.17, 0);
+      elbowPivot.add(jawL, jawR);
+
+      return { root, panPivot, pitchPivot, elbowPivot, markMesh };
+    }
+
+    const arm0 = makeArmRig(-0.23, 0x3b82f6, 1.0);
+    const arm1 = makeArmRig(+0.23, 0x14b8a6, 1.0);
+    scene.add(arm0.root, arm1.root);
+
+    // Virtual reflected arms behind the planar mirror plane z = -0.675
+    const reflGroup = new THREE.Group();
+    reflGroup.position.z = 2 * mirrorZ;
+    reflGroup.scale.z = -1;
+    const arm0Refl = makeArmRig(-0.23, 0x3b82f6, 0.58);
+    const arm1Refl = makeArmRig(+0.23, 0x14b8a6, 0.58);
+    reflGroup.add(arm0Refl.root, arm1Refl.root);
+    scene.add(reflGroup);
+
+    const MARK_HEX = { crimson: 0xeb1414, cobalt: 0x1438f0, emerald: 0x14db33, gold: 0xf0d114 };
+
+    function poseArm(rig, q) {
+      rig.panPivot.rotation.y = q[0];
+      rig.pitchPivot.rotation.x = (q[1] + 1.80) * 1.15 - 0.18;
+      rig.elbowPivot.rotation.x = 0.32;
+    }
+
+    // 2D retina & agency map canvases
+    const cRet = document.getElementById('c-retina').getContext('2d');
+    const cB0 = document.getElementById('c-b0').getContext('2d');
+    const cB1 = document.getElementById('c-b1').getContext('2d');
+
+    function drawRGB(ctx, rgb) {
+      const h = rgb.length, w = rgb[0].length;
+      const img = ctx.createImageData(w, h);
+      let k = 0;
+      for (let r = 0; r < h; r++) {
+        for (let c = 0; c < w; c++) {
+          img.data[k++] = rgb[r][c][0];
+          img.data[k++] = rgb[r][c][1];
+          img.data[k++] = rgb[r][c][2];
+          img.data[k++] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function drawHeat(ctx, mat, tint) {
+      const h = mat.length, w = mat[0].length;
+      const img = ctx.createImageData(w, h);
+      let k = 0;
+      for (let r = 0; r < h; r++) {
+        for (let c = 0; c < w; c++) {
+          const v = Math.max(0, Math.min(1, mat[r][c]));
+          img.data[k++] = Math.round(15 + v * tint[0]);
+          img.data[k++] = Math.round(23 + v * tint[1]);
+          img.data[k++] = Math.round(42 + v * tint[2]);
+          img.data[k++] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    let currentClip = 'main';
+    let frames = data.frames;
+    let idx = 0;
+    let playing = true;
+    let speed = 1.0;
+    let lastTs = performance.now();
+    let acc = 0;
+
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const speedSel = document.getElementById('speed');
+
+    function setClip(name) {
+      currentClip = name;
+      frames = name === 'main' ? data.frames : (data.mark_clips[name] || data.frames);
+      idx = 0;
+      scrubber.max = String(Math.max(0, frames.length - 1));
+      scrubber.value = '0';
+      document.querySelectorAll('#clip-tabs button').forEach(b => b.classList.toggle('active', b.dataset.clip === name));
+      document.getElementById('phase-jumps').style.display = name === 'main' ? 'flex' : 'none';
+      renderFrame(0);
+    }
+
+    document.querySelectorAll('#clip-tabs button').forEach(b =>
+      b.addEventListener('click', () => setClip(b.dataset.clip))
+    );
+    document.querySelectorAll('#phase-jumps button').forEach(b =>
+      b.addEventListener('click', () => {
+        const targetSec = Number(b.dataset.jump);
+        const found = frames.findIndex(f => f.t >= targetSec);
+        idx = found >= 0 ? found : 0;
+        scrubber.value = String(idx);
+        renderFrame(idx);
+      })
+    );
+    btnPlay.addEventListener('click', () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? 'Pause' : 'Play';
+    });
+    scrubber.addEventListener('input', () => {
+      idx = Number(scrubber.value);
+      renderFrame(idx);
+    });
+    speedSel.addEventListener('change', () => { speed = Number(speedSel.value); });
+
+    function renderFrame(i) {
+      const f = frames[Math.max(0, Math.min(frames.length - 1, i))];
+      poseArm(arm0, f.q0);
+      poseArm(arm1, f.q1);
+      poseArm(arm0Refl, f.q0);
+      poseArm(arm1Refl, f.q1);
+      distractor.position.x = f.distractor_x || 0;
+
+      const hex = MARK_HEX[f.mark_color] || 0xeb1414;
+      const show0 = f.mark_target === 'arm0';
+      const show1 = f.mark_target === 'arm1';
+      arm0.markMesh.visible = arm0Refl.markMesh.visible = show0;
+      arm1.markMesh.visible = arm1Refl.markMesh.visible = show1;
+      arm0.markMesh.material.color.setHex(hex);
+      arm0Refl.markMesh.material.color.setHex(hex);
+      arm1.markMesh.material.color.setHex(hex);
+      arm1Refl.markMesh.material.color.setHex(hex);
+
+      drawRGB(cRet, f.rgb);
+      drawHeat(cB0, f.sb0, [80, 155, 240]);
+      drawHeat(cB1, f.sb1, [30, 210, 185]);
+
+      document.getElementById('hud-phase').textContent =
+        `Phase: ${f.phase} | t = ${f.t.toFixed(1)}s | Cable: ${f.swapped ? 'SWAPPED (B0→Arm1, B1→Arm0)' : 'NORMAL (B0→Arm0, B1→Arm1)'}`;
+      document.getElementById('b0-own').textContent = f.swapped ? '→ Arm 1' : '→ Arm 0';
+      document.getElementById('b1-own').textContent = f.swapped ? '→ Arm 0' : '→ Arm 1';
+      document.getElementById('t-route').textContent = f.swapped ? 'B0→Arm1 / B1→Arm0' : 'B0→Arm0 / B1→Arm1';
+      document.getElementById('t-mark').textContent = f.mark_target === 'none' ? 'none' : `${f.mark_target} (${f.mark_color})`;
+      document.getElementById('t-ss').textContent = `${f.ss0} / ${f.ss1}`;
+      document.getElementById('t-q0').textContent = `${f.q0[0].toFixed(2)}, ${f.q0[1].toFixed(2)}`;
+      document.getElementById('t-q1').textContent = `${f.q1[0].toFixed(2)}, ${f.q1[1].toFixed(2)}`;
+      const tEnd = frames[frames.length - 1].t;
+      document.getElementById('t-clock').textContent = `${f.t.toFixed(1)}s / ${tEnd.toFixed(1)}s`;
+    }
+
+    function resize() {
+      const wrap = document.getElementById('stage-wrap');
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / Math.max(1, h);
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    setClip('main');
+
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (playing && frames.length > 1) {
+        acc += dt * speed * (currentClip === 'main' ? 5 : 10);
+        if (acc >= 1) {
+          const step = Math.floor(acc);
+          acc -= step;
+          idx = (idx + step) % frames.length;
+          scrubber.value = String(idx);
+          renderFrame(idx);
+        }
+      }
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
