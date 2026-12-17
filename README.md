@@ -4,6 +4,10 @@ Embodied robotics experiments running **PAULA** (a strictly local spiking neural
 
 PAULA layers are imported from `../neuron-model/`.
 
+## Current research in simulation
+
+[What changes when the arm loses control of a pointer?](REVISIT_REPORT.md) presents five paired births with changes in how a movement affects the world. It includes a disconnected replay that reproduces the arm’s behavior, neural interventions and failed prediction tests. [Circuit](REVISIT.md) · [Study design](REVISIT_STUDY.md) · [Strict PAULA protocol](https://github.com/arterialist/neuron-model/blob/master/RESEARCH_PROTOCOL.md). These experiments use simulated contact. They provide no hardware clearance.
+
 ## What's Inside
 
 - **Living Mimosa Flower (`src/paula_flower_circuit.py`, `scripts/run_flower_physical.py`, `scripts/exp_flower_mujoco.py`):** A single end-to-end 424-neuron `PAULAConnectome` running on one clock on CPU, with zero external Python predictive-error or plasticity bridges. The arm stands upright swaying in the breeze via spiking half-center CPGs, cancels its own self-motion online through inhibitory dendritic synapses, recoils smoothly on touch or mid-climb obstruction, regrows through spike-frequency adaptation, and curls into resting sleep when its petals are pinched.
