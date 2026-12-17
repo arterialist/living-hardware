@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Which arm is mine? · PAULA</title>
+  <style>%%CSS%%</style>
+</head>
+<body>
+  <div id="boot" role="status">Checking the recordings against the MuJoCo poses…</div>
+  <main hidden>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 30" width="38" height="28" aria-hidden="true">
+          <path d="M2 19h7l4-12 7 18L27 4l4 15h7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+        </svg>
+        PAULA
+      </div>
+      <div class="subject">Mirror test</div>
+      <div id="rigName">MuJoCo replay</div>
+      <button id="trialChange" class="text" hidden></button>
+      <button id="guide" class="text"><i data-icon="info"></i> Experiment</button>
+    </header>
+    <div class="intro">
+      <div aria-live="polite" aria-atomic="true">
+        <h1 id="question">Which arm can PAULA move?</h1>
+        <p id="explain">Both start in sync. One follows PAULA’s commands. The other is a recording.</p>
+      </div>
+      <div id="guess" class="actions">
+        <button id="guess0">Arm A</button><button id="guess1">Arm B</button>
+        <button id="reveal" class="text">Reveal<i data-icon="arrow"></i></button>
+      </div>
+      <div id="review" class="actions" hidden>
+        <button id="again" class="text"><i data-icon="back"></i>Try again</button>
+        <button id="swap">Switch arms</button>
+        <button class="ink" id="alter">Test one signal<i data-icon="arrow"></i></button>
+      </div>
+      <div id="compare" class="actions" hidden>
+        <button id="back" class="text"><i data-icon="back"></i>Both arms</button>
+        <label>Change
+          <select id="change"><option value="exchange">Swap feedback</option><option value="omit">Withhold feedback</option></select>
+        </label>
+      </div>
+    </div>
+    <section id="instrument" aria-label="Motion and neural recordings">
+      <div id="stage" role="group" tabindex="0" aria-label="Synchronized views. Drag or use arrow keys to orbit, plus and minus to zoom, Home to reset.">
+        <div id="labels">
+          <div><b id="side0">A</b><span id="name0"></span></div>
+          <div><b id="side1">B</b><span id="name1"></span></div>
+        </div>
+        <div id="camera">
+          <button id="out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+          <button id="in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+          <label>
+            <i data-icon="orbit"></i>
+            <select id="view" aria-label="Camera view">
+              <option value="wide">Studio</option>
+              <option value="front">Front</option>
+              <option value="overhead">Top</option>
+              <option value="jaw">Probe</option>
+            </select>
+          </label>
+          <button id="reset" title="Reset view" aria-label="Reset view"><i data-icon="reset"></i></button>
+        </div>
+        <span id="hint">Drag to rotate</span>
+        <div id="schematic" hidden>Joint diagram · WebGL unavailable</div>
+      </div>
+
+      <div id="sensors"></div>
+      <div id="transport">
+        <div class="keys">
+          <button id="play" aria-label="Play" title="Play or pause (Space)" class="ink"><i data-icon="play"></i></button>
+          <button id="prev" title="Back one tick" aria-label="Back one tick"><i data-icon="prev"></i></button>
+          <button id="next" title="Forward one tick" aria-label="Forward one tick"><i data-icon="next"></i></button>
+        </div>
+        <output id="clock" aria-live="off"></output>
+        <div id="timeline">
+          <canvas id="pulses" aria-hidden="true"></canvas>
+          <input id="scrub" aria-label="Replay time" type="range" min="0" step="1" value="0">
+        </div>
+        <select id="speed" aria-label="Replay speed">
+          <option value=".1">0.1×</option><option value=".25">0.25×</option>
+          <option value=".5">0.5×</option><option value="1" selected>1×</option>
+          <option value="2">2×</option><option value="4">4×</option>
+        </select>
+        <div id="readout"></div>
+      </div>
+    </section>
+    <nav id="landmarks" aria-label="Jump to an event"></nav>
+    <details id="activity" hidden>
+      <summary>Look inside PAULA</summary>
+      <div class="stepper">
+        <button>Previous start</button>
+        <button>Next start</button>
+      </div>
+      <div class="panels"></div>
+      <p>At the latest start, each lead had a forecast for base (B) and wrist (W) in both directions. Values count spikes out of eight. Five or more assert an effect. An outline marks a forecast matching both the preference and an arm’s reliability gate. The dark row label marks the chosen command. Intrinsic activity can still win without support. The sensed result appears only when the brain receives it.</p>
+    </details>
+    <section id="details" hidden>
+      <h2 id="finding"></h2>
+      <p id="summary"></p>
+      <div id="decisions"></div>
+      <details id="proof"><summary>Inspect the neural and physical evidence</summary><div id="checks"></div></details>
+    </section>
+    <footer>
+      <span id="unit">SO-ARM100 · 4 ms per tick</span>
+      <span id="origin"></span>
+      <button id="method" class="text">Protocol &amp; results<i data-icon="arrow"></i></button>
+    </footer>
+  </main>
+  <dialog id="notes" aria-labelledby="about">
+    <form method="dialog"><button class="text" aria-label="Close experiment notes"><i data-icon="close"></i></button></form>
+    <h2 id="about">One brain, two motion streams</h2>
+    <p>A simulated SO-ARM100 moves on its own. Its PAULA neurons send pulses to two pairs of muscles. One pair turns the base. The other rolls the wrist. The remaining joints have passive or fixed support. The orange bead is a physical probe.</p>
+    <p>Each arm supplies base and wrist encoder counts. A fresh neural circuit gets all four numbers, with no labels for which arm it powers. The second stream was recorded with matching internal rhythms. The wiring for one muscle pair has the opposite sign.</p>
+    <h3>How to try it</h3>
+    <p>Press play. Look for a time when the motion no longer fits the muscle pulses. Pick A or B to reveal the connection, then switch to the matched world in which the other arm is powered. Both worlds have identical sensory histories through the first change of command. Choosing an arm here has no effect on PAULA.</p>
+    <p>Space plays or pauses. Left and right step 4 ms. Drag either arm to rotate both views, or focus the scene for arrow keys, plus, minus and Home. Pinch or use the zoom buttons. In 3D, circles on the table are 10 cm apart. The translucent blue blocks in some trials are fixed obstacles.</p>
+    <h3>What is measured?</h3>
+    <p>The horizontal motor timeline shows pulses on four rows, one per lead. It includes the entire window. The two sensor traces show the previous four seconds of signed encoder readings. Each count is 1/4096 of a turn. The poses correspond to those samples, taken 2 ms before each neural tick. Each tick sends a muscle pulse, an active pause or silence. Motor lead numbers identify neural channels. Their physical meaning depends on the wiring.</p>
+    <p>PAULA learns forecasts and tests the ones it asserts. For each arm, five or more of eight reliability cells permit that arm’s forecasts to influence a subsequent choice. Both arms can qualify, or neither. This report measures the reliability of asserted forecasts. A preference for a direction is generated internally.</p>
+
+    <h3>What can one movement teach?</h3>
+    <p>In these trials only movements of one muscle pair can teach reliability. After the reveal, compare two copies of the powered arm. For one event the right copy receives the two banks’ feedback in reverse, or gets neither update. All later feedback flows normally. The copies have the same starting body, the same neural history and the same recording. Each senses its own later movements.</p>
+    <p>Both copies include the same measuring circuit. Its reliability reports come two ticks later and take two fewer ticks to reach the decision. The unaltered copy reproduces the original commands and physical motion. The comparison ends at the registered observation limit.</p>
+    <p>Success would show that evidence about one joint guided movement of another. This test uses proprioception. PAULA has no camera. It cannot establish visual self-recognition, conscious experience or deliberate information seeking. No physical robot is connected.</p>
+    <div id="statistics"></div>
+    <h3>Illustrations and provenance</h3>
+    <div id="provenance"></div>
+    <p id="checked"></p>
+    <details><summary>Source and integrity records</summary>
+      <pre id="proofText"></pre>
+      <p>Embedded data SHA-256</p><pre id="hash">%%SOURCE%%</pre>
+    </details>
+    <details><summary>Credits and licenses</summary>
+      <p>SO-ARM100 by TheRobotStudio, adapted for MuJoCo Menagerie. Local meshes converted for Three.js. Added physical fixtures and changed appearance for display. DM Sans and Newsreader are bundled locally.</p>
+      <pre>%%LEGAL%%</pre>
+    </details>
+  </dialog>
+  <script type="application/octet-stream" id="data">%%DATA%%</script>
+  <script>%%JS%%</script>
+</body>
+</html>

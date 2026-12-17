@@ -6,6 +6,8 @@ PAULA layers are imported from `../neuron-model/`.
 
 ## Current research in simulation
 
+[Which arm can PAULA move?](mirror-replay/README.md) is an offline 3D replay of simulated joint motion, neural forecasts and interventions on a single feedback event. The [mirror study](MIRROR_STUDY.md) tests which of two encoder streams the arm learns to trust. The [synchronized pair study](TWINS.md) gives the recording the same starting rhythm as the acting arm. These are proprioceptive tests in MuJoCo.
+
 [What changes when the arm loses control of a pointer?](REVISIT_REPORT.md) presents five paired births with changes in how a movement affects the world. It includes a disconnected replay that reproduces the arm’s behavior, neural interventions and failed prediction tests. [Circuit](REVISIT.md) · [Study design](REVISIT_STUDY.md) · [Strict PAULA protocol](https://github.com/arterialist/neuron-model/blob/master/RESEARCH_PROTOCOL.md). These experiments use simulated contact. They provide no hardware clearance.
 
 ## What's Inside
