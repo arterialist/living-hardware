@@ -30,8 +30,12 @@ def physics(z, m, cable, eyes, *, wiring=None, sight=None):
     controls = np.zeros((n, 2, 2))
     for s, lead in enumerate(cable):
         for j, direction in enumerate(lead):
-            difference = commands[:, s, 2*j+1].astype(float)-commands[:, s, 2*j]
-            controls[:, s, abs(direction)-1] = difference*np.sign(direction)
+            # Subtract the two physical poles in order. Multiplying a silent
+            # difference by −1 makes a negative zero absent from coil summation.
+            pos_lead = 2*j+int(direction > 0)
+            plus = commands[:, s, pos_lead].astype(float)
+            minus = commands[:, s, pos_lead ^ 1].astype(float)
+            controls[:, s, abs(direction)-1] = plus-minus
     u = controls.reshape(n, 4).repeat(2, axis=0)
     equal(u, z.physical[:, 28:32], "motor decoding")
     prev = np.vstack((np.zeros(4), z.physical[:-1, 24:28]))

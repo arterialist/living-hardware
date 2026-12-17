@@ -132,3 +132,24 @@ def test_pre_integration_witness_and_guarded_camera():
         live((a, b), [Camera(scene())], Pair(m, CABLE), 24)
     with pytest.raises(ValueError, match="unequal clocks"):
         live((a, b), iter(cameras[:1]), Pair(m, CABLE), 48)
+
+
+def test_signed_zero_in_physical_witness():
+    """The separate decoder must reproduce the sign bit of every inactive lead too."""
+    from scripts.glass_plan import CABLES
+    from scripts.glass_witness import physics
+    from scripts.mirror_record import digest
+
+    m = scene()
+    cam = Camera(m)
+    # No registered draws or recordings. Include a quiet interval and both wiring orders.
+    n = 480
+    wiring = np.zeros((n, 2), int)
+    wiring[:n//2, 1] = 1
+    wiring[n//2:, 0] = 1
+    a, b = visual(9064), visual(9403)
+    for cable in CABLES:
+        cables = (cable, cable)
+        cameras = [cam]*(n//24)
+        z = live((a, b), cameras, Pair(m, cables), n, wiring=wiring)
+        assert physics(z, m, cables, cameras, wiring=wiring) == digest(z.physical)

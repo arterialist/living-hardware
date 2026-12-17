@@ -106,3 +106,9 @@ python -B -m scripts.glass_score "$base/data" "$base/analysis"
 ```
 
 The joint statistic is retrospective concurrence. The preceding probe could be evaluated by the time a movement started. The full late period also contains later probes. All scoring, visibility checks and selection of moments for display occur after recording. They cannot identify an online decision variable for ownership. Report the contribution of individual brains and periods even when this gate fails.
+
+### Technical restart before scoring
+
+The first enrollment on `d021e7c` halted during the independent verification of physical records. Six of the first eight cable mappings failed the byte digest after all physical entries compared equal. No outcomes were opened. Keep the failed directory, exclude this entire attempt from analysis and rerun **every** index in both execution orders, using the original enrollment, thresholds, controls, study budget and joint analysis. Verify existing body arrays against the reacquisition by checksum.
+
+With excluded draws 9064 and 9403, an isolated 480-tick reproduction localized every bit discrepancy to the four actuator commands at zero. The replay multiplied an unsigned lead difference of zero by −1 on reversed cables, while actual coil summation produced +0. IEEE equality accepts this difference and the byte digest rejects it. Both all-positive maps already passed. The independent witness now subtracts the negative physical lead from the positive physical lead, yielding +0 at rest for all eight maps. The original digest check remains in force. No changes to acquisition, the physical or neural model, assignment, clocks, cameras, interventions or score. A regression test includes both wiring orders within the same recording and verifies all eight signed maps.
