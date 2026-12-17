@@ -59,13 +59,26 @@ def expose(camera, body):
     return frame
 
 
-def live(pair, eyes, body, n, *, pending=None, order=(0, 1)):
+def connection(wiring, n):
+    """A fixed external motor cable for both bodies at every tick, with no lost leads."""
+    if wiring is None:
+        return np.broadcast_to(np.arange(2), (n, 2))
+    check(isinstance(wiring, np.ndarray) and wiring.shape == (n, 2) and
+          wiring.dtype == np.intp and (np.sort(wiring, 1) == (0, 1)).all(),
+          "need a motor permutation at every tick")
+    cables = wiring.copy()
+    cables.flags.writeable = False
+    return cables
+
+
+def live(pair, eyes, body, n, *, pending=None, order=(0, 1), wiring=None):
     """One clock and connectome per arm. Neither receives a role, pose or time."""
     check(type(order) is tuple and order in ((0, 1), (1, 0)), "invalid exposure order")
     eyes = tuple(eyes)
     check(type(n) is int and n > 0 and n % RATE == 0 and len(pair) == 2 and len(eyes) == n//RATE
           and all(p.graph.receptors == list(range(HEIGHT*WIDTH+1)) for p in pair)
           and len(pair[0].graph.cells) == len(pair[1].graph.cells), "unequal clocks")
+    cables = connection(wiring, n)
     first = snapshot(body)
     brains = tuple(p.graph.compile() for p in pair)
     frames = np.zeros((len(eyes), HEIGHT, WIDTH), np.uint8)
@@ -92,7 +105,7 @@ def live(pair, eyes, body, n, *, pending=None, order=(0, 1)):
                 packed[j, t] = report.packed[0]
                 actions[t, j] = report.spikes(pair[j].bout)[0]
                 progress[1] = j+1
-            advance(body, actions[t, :, :4], physical, t, contacts, progress)
+            advance(body, actions[t, cables[t], :4], physical, t, contacts, progress)
             progress[1] = 3
     warnings = np.stack([body.data.warning.number, body.data.warning.lastinfo])
     check(not warnings.any() and np.isfinite(physical).all() and

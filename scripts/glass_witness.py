@@ -12,7 +12,7 @@ from src.mirror_body import DT, TAU
 from src.visual_audit import audit, graded, taps
 
 
-def physics(z, m, cable, eyes):
+def physics(z, m, cable, eyes, *, wiring=None, sight=None):
     """Replay the numbered muscles, both substeps, and a separate pre-integration optical copy."""
     n = len(z.action)
     check(z.action.shape == (n, 2, 5) and z.action.dtype == np.uint8 and
@@ -23,10 +23,14 @@ def physics(z, m, cable, eyes):
     equal(snapshot(b), z.start, "integration at birth")
     equal(b.settling, z.settling, "settlement")
     pos = mj.MjData(m)
+    mapping = np.broadcast_to([0, 1], (n, 2)) if wiring is None else wiring
+    check(mapping.shape == (n, 2) and ((mapping == (0, 1)).all(1) |
+          (mapping == (1, 0)).all(1)).all(), "invalid motor placement")
+    commands = np.take_along_axis(z.action, mapping[:, :, None], 1)
     controls = np.zeros((n, 2, 2))
     for s, lead in enumerate(cable):
         for j, direction in enumerate(lead):
-            difference = z.action[:, s, 2*j+1].astype(float)-z.action[:, s, 2*j]
+            difference = commands[:, s, 2*j+1].astype(float)-commands[:, s, 2*j]
             controls[:, s, abs(direction)-1] = difference*np.sign(direction)
     u = controls.reshape(n, 4).repeat(2, axis=0)
     equal(u, z.physical[:, 28:32], "motor decoding")
@@ -45,6 +49,8 @@ def physics(z, m, cable, eyes):
             equal(pos.geom_xpos, d.geom_xpos, "exposure time")
             equal(pos.geom_xmat, d.geom_xmat, "orientation")
             equal(expose(eyes[j], b), z.frames[j], "shared exposure")
+            if sight is not None:
+                sight[1][j] = sight[0].measure(d)
         d.ctrl[:] = u[k]
         mj.mj_step(m, d)
         row = samples[k]
@@ -62,7 +68,7 @@ def physics(z, m, cable, eyes):
     return digest(samples)
 
 
-def electrical(z, p, side):
+def electrical(z, p, side, *, save=None):
     """Full afferent playback with an independent clock, no physical or efferent feedback."""
     f, packed = z.frames, z.packed[side]
     check(f.shape == (len(packed)//RATE, HEIGHT, WIDTH), "wrong optical size")
@@ -82,5 +88,7 @@ def electrical(z, p, side):
         values[block] = replay.trace
     check(b.tick == len(packed), "history lost")
     graded(p, f, packed, sig, values)
+    if save is not None:
+        save["replay"+str(side)] = values
     return sig, dict(site=xy, ports=ports, trace=digest(values),
                      low=values.min(axis=(0, 1)), high=values.max(axis=(0, 1)))
