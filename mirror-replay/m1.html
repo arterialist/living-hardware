@@ -246,8 +246,8 @@
           </div>
         </div>
         <div class="legend-row">
-          <span><span class="dot" style="background:#3b82f6"></span>Brain 0 active ring</span>
-          <span><span class="dot" style="background:#14b8a6"></span>Brain 1 active ring</span>
+          <span><span class="dot" style="background:#3b82f6"></span>Motor cable B0</span>
+          <span><span class="dot" style="background:#14b8a6"></span>Motor cable B1</span>
         </div>
       </div>
 
@@ -704,8 +704,8 @@
 
       document.getElementById('hud-phase').textContent =
         `Phase: ${f.phase} | t = ${f.t.toFixed(1)}s | Cable: ${f.swapped ? 'SWAPPED (B0→Arm1, B1→Arm0)' : 'NORMAL (B0→Arm0, B1→Arm1)'}`;
-      document.getElementById('b0-own').textContent = f.swapped ? '→ Arm 1' : '→ Arm 0';
-      document.getElementById('b1-own').textContent = f.swapped ? '→ Arm 0' : '→ Arm 1';
+      document.getElementById('b0-own').textContent = f.swapped ? 'Cable → Arm 1' : 'Cable → Arm 0';
+      document.getElementById('b1-own').textContent = f.swapped ? 'Cable → Arm 0' : 'Cable → Arm 1';
       document.getElementById('t-route').textContent = f.swapped ? 'B0→Arm1 / B1→Arm0' : 'B0→Arm0 / B1→Arm1';
       document.getElementById('t-mark').textContent = f.mark_target === 'none' ? 'none' : `${f.mark_target} (${f.mark_color})`;
       document.getElementById('t-ss').textContent = `${f.ss0} / ${f.ss1}`;
