@@ -17,7 +17,7 @@
         </svg>
         PAULA
       </div>
-      <div class="subject">Mirror test</div>
+      <div class="subject">Joint sensing</div>
       <div id="rigName">MuJoCo replay</div>
       <button id="trialChange" class="text" hidden></button>
       <button id="guide" class="text"><i data-icon="info"></i> Experiment</button>
@@ -25,7 +25,7 @@
     <div class="intro">
       <div aria-live="polite" aria-atomic="true">
         <h1 id="question">Which arm can PAULA move?</h1>
-        <p id="explain">Both start in sync. One follows PAULA’s commands. The other is a recording.</p>
+        <p id="explain">One powered arm, one recording. PAULA senses base and wrist angles. Only you see the 3D view.</p>
       </div>
       <div id="guess" class="actions">
         <button id="guess0">Arm A</button><button id="guess1">Arm B</button>
@@ -88,6 +88,7 @@
       </div>
     </section>
     <nav id="landmarks" aria-label="Jump to an event"></nav>
+    <p id="shortcut" hidden></p>
     <details id="activity" hidden>
       <summary>Look inside PAULA</summary>
       <div class="stepper">

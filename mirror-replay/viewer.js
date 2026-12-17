@@ -145,13 +145,13 @@ function init(bundle, verified) {
       end=trial.ticks-1
       $('question').textContent=blind?'Which arm can PAULA move?':
         (guess==null?'PAULA powers arm '+a+'.':guess===arm?'You found it. Arm '+a+' is powered.':'Arm '+b+' is the recording.')
-      $('explain').textContent=blind?'Both start in sync. One follows PAULA’s commands. The other is a recording.':
+      $('explain').textContent=blind?'One powered arm, one recording. PAULA senses base and wrist angles. Only you see the 3D view.':
         'Arm '+a+' responds to PAULA. Arm '+b+' follows an earlier run with the same starting rhythms.'
       names.forEach((_,j)=>$('name'+j).textContent=blind?'':j===arm?'Powered':'Recording')
       marker('Start',0)
       marker('First different command',trial.initial.time)
       if (!blind) {
-        marker('First encoder change',host.separation)
+        marker('First encoder difference from recording',host.separation)
         if (ev) {
           marker('Test movement',ev.start)
           marker('Outcome',ev.p)
@@ -159,6 +159,7 @@ function init(bundle, verified) {
         }
       } else marker('Halfway',Math.floor(trial.ticks/2))
     }
+    $('shortcut').hidden=blind||compare||!bundle.motion
     if (!blind) evidence(trial, arm, compare, alt)
     $('origin').textContent=(bundle.study?'Birth '+trial.pair.seed:'Excluded engineering run')+
       ' · '+(trial.rig.posts?'Posts':'Free motion')

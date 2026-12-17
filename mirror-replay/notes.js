@@ -147,6 +147,16 @@ export function methods(bundle, verified) {
       '<p>Intervals resample whole birth groups within wiring conditions, 10,000 times. Exchange and omission effects sum the differences for all individual conflicting updates in a birth and divide by two for the two powered assignments. No such events give zero. The interaction changes both which signals are grouped and where the learned reliability returns. Only a target-pair effect that disappears on omission can score +1 for the preferred direction or −1 for its opposite. Everything else scores zero.</p>'+
       table(['Earliest stopping point','Births'],Object.entries(study.first).map(([key,num])=>[losses[key]||key,num]))
   } else $('statistics').innerHTML='<h3>Excluded pilot</h3><p>One trial with altered mechanics for testing the viewer. No registered study result is presented here.</p>'
+  if (bundle.motion) {
+    const [duration,last]=bundle.motion.rows.at(-1)
+    const total=last.live+last.tape+last.ties
+    $('shortcut').textContent='A visible shortcut. Over '+duration+' seconds, the arm with more sideways excursions was the powered arm in '+last.live+' of '+total+' comparisons. There were '+last.tape+' errors and '+last.ties+' tie'+(last.ties===1?'':'s')+'. Guessing correctly cannot establish recognition.'
+    const rows=bundle.motion.rows.map(([t,s])=>[t+' s',s.live,s.tape,s.ties,s.both])
+    $('statistics').innerHTML+='<h3>Can motion give away the answer?</h3>'+
+      '<p>In this exploratory check, sample only the base angle at 25 Hz. Count each entry at or beyond ±73 encoder counts. Guess the arm with more entries. The observer receives no commands or neural activity. The 256 comparisons belong to 128 independent births. The last column counts births with both assignments correct.</p>'+
+      table(['Watch time','Correct','Wrong','Tied','Both'],rows)+
+      '<p>This shortcut was suggested by the earlier pilot. Only the response to a controlled change in feedback can distinguish neural use from a good guess here.</p>'
+  }
   const received=bundle.trials.map(trial=>({
     seed:trial.pair.seed, style:trial.rig, ...trial.source, paths:trial.live.map(subject=>({
       id:subject.id, contact:subject.kind, test:subject.event?.start,
@@ -154,7 +164,7 @@ export function methods(bundle, verified) {
       full:subject.mechanics, copies:Object.fromEntries(Object.entries(subject.branches||{}).map(([k,v])=>[k,v.seal]))
     })), donors:trial.tape.map(s=>s.mechanics)
   }))
-  $('proofText').textContent=JSON.stringify({ study:study?.digest, trials:received },null,2)
+  $('proofText').textContent=JSON.stringify({ study:study?.digest, motion:bundle.motion?.sha, trials:received },null,2)
   $('provenance').innerHTML=(study?'<p>The replay shows selected examples. The first is the earliest birth at the strongest level reached. The comparison shows the earliest relevant failure. The starting powered side is random. You can inspect both sides.</p>':'')+
     '<p>Each powered side highlights its first strict reversal if available, then a differing outcome, then any eligible event. Ties favor the first departure and then the earliest event. Results use every enrolled case, including absences and failures. Continuous 3D poses are for the viewer. The brain received only encoder counts.</p>'
   $('checked').textContent='Before showing the replay, the viewer checked '+verified.count+
