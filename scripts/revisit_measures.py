@@ -167,10 +167,19 @@ def exposure(x, c):
     return rows
 
 
-def vigor(x, metrics):
+def vigor(x, metrics, wiring):
+    """Exact nominal command integral in units of 1/6250 N m s."""
     m = metrics["physical"]
-    return [int((x["actions"] < PAUSE).sum()), int(x["motor"].sum()),
-            m["absolute_work"], sum(m["command_absolute"])]
+    steps = x["motor"].sum(0)
+    numerator = sum(int(steps[a])*(23, 35)[key//2] for a, (key, _) in enumerate(leads(wiring)))
+    measured = sum(m["command_absolute"])
+    check(abs(measured-numerator/6250) <= 1e-11*max(1., measured), "command integral")
+    return [int((x["actions"] < PAUSE).sum()), int(steps.sum()), m["absolute_work"], numerator]
+
+
+def changes(job, c, q, t):
+    at = [j for j, b in enumerate(c.boundaries) if q <= b <= t]
+    return bool(at), any(job.route[j] != job.route[j+1] for j in at)
 
 
 def history(job, c, t):
@@ -247,13 +256,14 @@ def direction_pairs(x, c, job, index):
             elif not route.any() and y[1, dial] == 1:
                 remote.append(a)
     values = []
+    calendar_edge, switched = changes(job, c, q, t)
     for a in local:
         for b in remote:
             values.append(dict(choice=int(chosen == a)-int(chosen == b),
                                relative=float(differential[a]-differential[b])/8,
                                wired=float(wired[a]-wired[b])/8, gain=int(gain[a]-gain[b]),
                                matched=bool(abs(motor[a]-motor[b]) <= 1),
-                               crossed=any(q <= v <= t for v in c.boundaries)))
+                               crossed=calendar_edge, switched=switched))
     return values
 
 
@@ -266,7 +276,8 @@ def average_pairs(rows):
         output[tag] = {k: mean([mean([r[k] for r in group]) for group in used])
                        for k in ("choice", "relative", "wired", "gain")}
         output[tag].update(n=len(used), pairs=sum(map(len, used)),
-                           crossed=sum(group[0]["crossed"] for group in used))
+                           crossed=sum(group[0]["crossed"] for group in used),
+                           switched=sum(group[0]["switched"] for group in used))
     return output
 
 

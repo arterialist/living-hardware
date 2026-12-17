@@ -250,7 +250,7 @@ def assigned_table(n=15, k=10):
                         numerator=2*(n-k), D=(n-k)/28)
         return dict(late=contrast, both=2)
     def cell(seed):
-        m = {name: dict(combined=0, wait=8000, vigor=[1., 5., 7., 11.]) for name in MODELS}
+        m = {name: dict(combined=0, wait=8000, vigor=[1, 5, 7., 11], work_ratio=[7, 1]) for name in MODELS}
         m["intact"].update(combined=4*(n-k), efficacy=[dict(passed=True)]*2, wait=3000,
                            first=pair(), restored=pair(), delayed=pair())
         m["slow"]["wait"] = 7000
@@ -346,3 +346,28 @@ def test_reciprocal_schedules_stalls_and_capped_waits():
     assert compared["effective_wait"] is None and not compared["effective_tested"]
     assert compared["successes"] is None and compared["both"] == 2
     canonical(compared)
+
+
+def test_impulse_thresholds_both_wirings_and_sham_switch():
+    from scripts.revisit_measures import changes, vigor
+    from scripts.revisit_score import vigor_ratio
+
+    def example(yaw, wrist, swap):
+        tape = np.zeros((yaw+wrist, 4), np.uint8)
+        tape[:yaw, 2 if swap else 1] = 1
+        tape[yaw:, 0 if swap else 2] = 1
+        w = Wiring(motor=(-2, 1) if swap else (1, -2))
+        m = dict(physical=dict(absolute_work=.75, command_absolute=[yaw*1.84*.002, wrist*2.8*.002]))
+        values = vigor(dict(actions=np.arange(4), motor=tape), m, w)
+        return dict(vigor=values, work_ratio=[3, 4])
+
+    for swapped in (False, True):
+        a, b = example(1980, 9188, swapped), example(1600, 12060, swapped)
+        assert a["vigor"][3] == 367120 and b["vigor"][3] == 458900
+        assert vigor_ratio(a, b)[1] and vigor_ratio(b, a)[1]
+        low = example(1979, 9188, swapped)
+        assert not vigor_ratio(low, b)[1] and not vigor_ratio(b, low)[1]
+    c = cluster(11)
+    assert changes(Life("intact", "XXX"), c, 9481, 9510) == (True, False)
+    assert changes(Life("intact", "XYX"), c, 9481, 9510) == (True, True)
+    assert changes(Life("intact", "XYX"), c, 9481, 9509) == (False, False)

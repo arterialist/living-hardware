@@ -68,7 +68,10 @@ def summary(lives, model):
     compared = {k: comparison(lives, model, *v) for k, v in COMPARISONS.items()}
     compared["combined"] = sum(compared[k]["late"]["numerator"] for k in ("first", "restored"))
     compared["wait"] = mean([compared[k]["wait"] for k in ("first", "restored")])
-    compared["vigor"] = np.sum([v["vigor"] for v in conditions], axis=0).tolist()
+    v = [sum(group) for group in zip(*(row["vigor"] for row in conditions))]
+    work = sum(Fraction(row["vigor"][2]) for row in conditions)
+    compared["vigor"] = v
+    compared["work_ratio"] = [work.numerator, work.denominator]
     if model in PANEL:
         events = [e for v in conditions for e in v["omissions"]]
         compared["efficacy"] = [efficacy(events, a) for a in range(2)]
@@ -80,7 +83,7 @@ def read_life(x, c, job, seen, pair, ids=None):
     indices = check_panel(x, c) if job.physical else None
     record = dict(physical=metrics["physical"], neural=metrics["neural"],
                   residual=metrics["residual"], exposures=exposure(x, c),
-                  vigor=vigor(x, metrics), rhythm=rhythms(x))
+                  vigor=vigor(x, metrics, c.wiring), rhythm=rhythms(x))
     if job.kind == "path" or job.route in ROUTES:
         record["stages"] = [[stage(x, c, b, a, indices, job) for a in range(2)] for b in range(2)]
     if job.physical:
@@ -149,6 +152,17 @@ def allocation(table, k):
     return result
 
 
+def vigor_ratio(target, comparator):
+    """Compare integer doses and the exact sum of the measured binary64 work values."""
+    def values(row):
+        result = list(row["vigor"])
+        result[2] = Fraction(*row["work_ratio"])
+        return result
+    a, b = values(target), values(comparator)
+    return ([float(x/y) if y else None for x, y in zip(a, b)],
+            all(y > 0 and 4*y <= 5*x and 4*x <= 5*y for x, y in zip(a, b)))
+
+
 def conclude(table):
     check([v["seed"] for v in table] == list(SEEDS), "wrong paired clusters")
     gates = {k: allocation(table, k) for k in COMPARISONS}
@@ -161,10 +175,8 @@ def conclude(table):
     beat = {k: min(row) > 0 and sum(row) >= 28 for k, row in delta.items()}
     matched = {}
     for k in ("common_return", "constant"):
-        metrics = [[ratio(x, y) for x, y in zip(m[base]["vigor"], m[k]["vigor"])]
-                   for m in armed]
-        matched[k] = dict(ratios=metrics, passed=all(
-            x is not None and .8 <= x <= 1.25 for v in metrics for x in v))
+        metrics = [vigor_ratio(m[base], m[k]) for m in armed]
+        matched[k] = dict(ratios=[r for r, _ in metrics], passed=all(hit for _, hit in metrics))
     lever = all(beat[k] for k in ("a4", "a4_pool", "constant", "no_return", "common_return"))
     rotated = all(min(delta[k]) > 0 for k in ("rotate_movement", "rotate_credit"))
     loss = {k: [v["acute"][0]-v["acute"][j] for v in table]
