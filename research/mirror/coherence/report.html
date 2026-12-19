@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAULA · When a motor copy goes quiet</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:38px 5% 76px;background:#f7f6f0;color:#1b2d2c;font:17px/1.55 system-ui,sans-serif}
+h1,h2{font:normal clamp(38px,6vw,68px)/1.03 Georgia,serif;letter-spacing:-.042em;margin:22px 0}h2{font-size:clamp(28px,4vw,40px);margin:14px 0}
+p{max-width:76ch}header p{font-size:1.14em}.tag,th,small{font:12px/1.5 ui-monospace,monospace;letter-spacing:.045em;text-transform:uppercase}
+header,section{border-top:1px solid #91a39c;padding-top:19px;margin-bottom:40px}.tag,a{color:#00665c}select{border:1px solid #9daaa6;border-radius:5px;padding:8px;background:transparent;font:inherit;color:inherit;max-width:100%}
+.controls,.legend{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:15px;align-items:center}.legend{margin:12px 0;font-weight:600}
+svg{display:block;width:100%;overflow:visible}input{width:90%;margin:0 5%;accent-color:#00756a}output{display:block;text-align:center;font:14px/1.6 ui-monospace,monospace}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #c8d2ca;padding:9px 6px}td:first-child,th:first-child{text-align:left}th{letter-spacing:0}
+.wrap{overflow:auto}.note{font-size:15px;color:#425b54}.callout{border-left:3px solid #bd4926;padding-left:16px}strong{font-weight:650}li{margin-bottom:12px}summary{cursor:pointer;color:#00665c} @media(max-width:550px){body{font-size:16px}td,th{padding:6px 3px;font-size:13px}.legend{gap:6px 12px}}
+</style>
+<header><div class="tag">Living Hardware &nbsp; / &nbsp; PAULA &nbsp; · &nbsp; C1 &nbsp; / &nbsp; Exploratory simulation</div>
+<h1>When a motor copy goes quiet</h1>
+<p>One arm sent 1,819 motor spikes in eight seconds. Its antagonists mostly canceled. Its prediction cells fell silent on isolated test bursts. Removing canceling motor copies during replay raised the average synaptic weight, but the predictions then pointed the wrong way.</p>
+<div class="note">Four development runs · One simulated SO-100 per run · Two powered axes · 72 seconds each · No hardware or recognition claim</div></header>
+<section><div class="tag">01 &nbsp; / &nbsp; Changing the body</div><h2>Does the prediction follow the wiring?</h2>
+<p>Both motor leads reverse after 24 seconds and return after 48. At each point, four copies of the same arm receive different motor bursts. A copy of the new neural populations gets the motor spikes with all new sensory input withheld. Each checkpoint averages six cosines, one per pair of movements. We compare the predicted and measured differences in joint velocity.</p>
+<div class="controls">
+<label>Run <select id="seed"><option value="0">Mean of four</option><option>11</option><option>23</option><option>44</option><option>77</option></select></label>
+<label>Probe <select id="test"><option value="-1">During the burst</option><option value="0">After the burst</option><option value="1">After reversed timing</option><option value="2" selected>After recorded bursts</option></select></label>
+</div>
+<div class="legend" id="legend"></div>
+<svg id="chart" role="img" aria-label="Directional agreement across 72 seconds"></svg>
+<input id="tick" type="range" min="1" max="36" value="36" aria-label="Probe checkpoint">
+<output id="detail"></output>
+<p class="note">+1 means the predicted change points in the measured direction. −1 means the reverse. Zero can reflect silence, perpendicular predictions or opposing scores that average out. The shaded interval uses reversed wiring. Switches happen immediately after their checkpoints. The slider inspects each two-second checkpoint.</p>
+<div class="wrap"><table><thead><tr><th>Last 8 s per phase</th><th>Initial</th><th>Reversed</th><th>Restored</th><th>All late</th><th id="end"></th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="units" class="note"></p>
+<details><summary>During-burst scores for the selected run</summary>
+<p class="note">First and last eight seconds of each phase, averaged across phases. Alignment credits half a point for a tied projection. Axis requires the correct dominant joint and sign on the two antagonist pairs. This table always uses the original isolated burst.</p>
+<div class="wrap"><table><thead><tr><th>Observer</th><th>Early cosine</th><th>Late cosine</th><th>Late alignment</th><th>Ties</th><th>Axis</th></tr></thead><tbody id="extra"></tbody></table></div>
+</details>
+<details><summary>What the probes and controls actually measure</summary>
+<p>The first probe compares opponent spikes and mean signed angular velocity over the same 80 ms. The future probes count those spikes before the input ends at 160 ms and measure signed velocity strictly afterward, with no more commands. The actuator and arm continue moving. The first pattern comes from one isolated pool. Reversing time preserves its energy. The last set retains simultaneous discharges in all 40 motor cells from four windows of a previous recording.</p>
+<p>The filter uses 32 past drives. Its band version fits the four actual receptor thresholds per direction. The signed alternative uses the dominant axis and sign of each lead’s past conditional mean. All are offline observers, with the actuator readout available. None steers the arm. Four seeds share probe patterns. No independent test set, matched computing budget or significance claim.</p></details></section>
+<section><div class="tag">02 &nbsp; / &nbsp; Isolated replay · Fixed comparison</div><h2>Would a cleaner motor copy help?</h2>
+<p>We removed exactly canceling pairs from the history reaching the new tissue. The physical command stayed identical on every tick. A separate control deleted the same number of spikes per cell at random times within each two-second block. All three copies received the same senses and the same unedited probes.</p>
+<div class="wrap"><table><thead><tr><th>Run</th><th>Driven ticks</th><th>Spikes kept</th><th>Intact</th><th>Paired cut</th><th>Random cut</th></tr></thead><tbody id="cuts"></tbody></table></div>
+<p class="note">Final eight seconds after restoration · 2,000 ticks per run · During-burst directional agreement · Random cut uses offline access to the block.</p>
+<p class="callout">In run 23 the average fast contact weight rose from 0.0014 in intact replay to 0.0609 with the paired cut. The nearly identical wrong sign after random thinning leaves the mechanism unresolved. The arm had some informative movement, so a total absence of evidence cannot explain the entire failure.</p></section>
+<section><div class="tag">03 &nbsp; / &nbsp; Populations in one connectome</div><h2>Which connections carry the evidence?</h2>
+<p>The existing visual circuit moves the arm. Forty motor cells also send collaterals to 96 cells with varied delays and local excitation and inhibition. Seven neighbors per cell are chosen by proximity in a three-dimensional volume. That geometry applies only to the collateral population.</p>
+<p>Sixteen velocity receptors report direction and speed bands. They excite and modulate 64 cells that also receive plastic collateral contacts. The preferred sensory directions and two learning rates are innate. The motor associations develop during movement. The new cells have no path back to the motors in this experiment.</p>
+<p>Cutting lateral connections in the collateral population barely changed the group score. Slow plasticity alone sometimes did better. A short linear history predicted late movement more accurately in direction even with the same velocity bands. A command association plus inertia remains sufficient to explain much of the signal.</p></section>
+<section><div class="tag">04 &nbsp; / &nbsp; Interpretation</div><h2>One arm, two possible loads</h2>
+<p>Silence is ambiguous. When opposing leads cancel exactly, reversing their signs gives the same actuator input. From identical states the two worlds then supply identical evidence. No learner can determine the polarity from that interval alone. A movement that separates the worlds has measurable value.</p>
+<p>A finite result can establish transfer within tested conditions. It cannot establish subjective selfhood, a universal cortical storage unit or unlimited abstraction.</p></section>
+<footer class="note">Read the <a href="__README__">research notes and sources</a>. Values are descriptive. The four trajectories and all failures are included.</footer>
+<script>
+const data=__RECORDS__;
+const $=id=>document.getElementById(id),avg=a=>a.reduce((s,v)=>s+v,0)/a.length,fmt=v=>v.toFixed(3).replace('-','−');
+const colors=['#00786c','#bd4824','#695098'];
+const labels={both:'PAULA',feedforward:'Lateral cut',fir:'Linear filter',bands:'Filter · bands',signed:'Signed leads',zero:'Zero velocity',fast:'Fast only',slow:'Slow only',ema:'Conditional mean',wrong:'Swapped leads',frozen:'Frozen at birth',persistence:'Persistence'};
+const tr=c=>'<tr>'+c.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+$('cuts').innerHTML=[11,23,44,77].map(s=>{const a=data.filter(r=>r.seed===s&&r.t>64),sum=k=>a.reduce((n,r)=>n+r[k],0);return tr([s,sum('active'),sum('kept')+' / '+sum('motor'),...['intact','cancel','thin'].map(k=>fmt(avg(a.map(r=>r.scores[k][0]))))])}).join('');
+function draw(){
+ const s=+$('seed').value,j=+$('test').value,t=+$('tick').value*2,f=j>=0;
+ const a=data.filter(r=>!s||s===r.seed),get=r=>f?r.coast[j]:r.c1;
+ const keys=f?['both','bands','signed','feedforward','fir','zero','persistence','frozen']:['both','fir','slow','fast','feedforward','ema','wrong','frozen'];
+ const series=keys.slice(0,3),val=(rows,k,i=0)=>avg(rows.map(r=>get(r)[k][i]));
+ const at=(u,k)=>val(a.filter(r=>r.t===u),k);
+ const w=Math.max(340,$('chart').clientWidth),h=246,x=u=>w*(.05+.9*(u-2)/70),y=v=>116-83*v;
+ $('chart').setAttribute('viewBox','0 0 '+w+' '+h);
+ $('legend').innerHTML=series.map((k,i)=>'<span style="color:'+colors[i]+'">● '+labels[k]+'</span>').join('');
+ let chart='<rect x="'+x(24)+'" y="23" width="'+(x(48)-x(24))+'" height="186" fill="#e6e7dc"/>';
+ const line=(x1,y1,x2,y2,c)=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+c+'"/>';
+ const text=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="12" fill="#425b54">'+t+'</text>';
+ for(const n of [-1,0,1])chart+=line(x(2),y(n),x(72),y(n),'#b1bdb5')+text(8,y(n)+4,n);
+ for(const u of [2,12,24,36,48,60,72])chart+=text(x(u),229,u+'s');
+ chart+=line(x(t),22,x(t),209,'#31453b');
+ for(let i=2;i>=0;i--){const k=series[i],points=Array.from({length:36},(_,b)=>[x(2*b+2),y(at(2*b+2,k))].join(','));
+ chart+='<polyline points="'+points.join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+(i?1.7:2.8)+'"/><circle cx="'+x(t)+'" cy="'+y(at(t,k))+'" r="4" fill="'+colors[i]+'"/>'}
+ $('chart').innerHTML=chart;
+ $('detail').textContent=t+' s  ·  '+series.map(k=>labels[k]+' '+fmt(at(t,k))).join('   /   ');
+ const late=a.filter(r=>(r.t-2)%24>=16);
+ $('results').innerHTML=keys.map(k=>tr([labels[k],...[0,1,2].map(p=>fmt(val(late.filter(r=>Math.floor((r.t-2)/24)===p),k))),fmt(val(late,k)),fmt(val(late,k,f?5:4))])).join('');
+ const early=a.filter(r=>(r.t-2)%24<8);
+ $('extra').innerHTML=['both','fast','slow','feedforward','wrong','frozen','no_command','persistence','ema','fir'].map(k=>tr([labels[k]||'Copy withheld',fmt(avg(early.map(r=>r.c1[k][0]))),...[0,1,2,3].map(i=>fmt(avg(late.map(r=>r.c1[k][i]))))])).join('');
+ $('end').textContent=f?'MAE':'Zero pairs';
+ $('units').textContent=f?'MAE is mean absolute error across both joints in rad/s. Lower is better. PAULA uses a fixed, uncalibrated speed scale. All late pools the last four checkpoints of each phase.':'Zero pairs gives the fraction with a zero vector in either side of the comparison. All late pools the last four checkpoints of each phase.';
+}
+for(const id of ['seed','test','tick'])$(id).oninput=draw;
+window.addEventListener('resize',draw);draw();
+</script></html>

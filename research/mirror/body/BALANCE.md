@@ -1,0 +1,20 @@
+# 01c · Does a cell-local rate reference reduce drift?
+
+This is the next **development** experiment after [01b](BURSTS.md). The original topology delivers discharges to anonymous terminals. Each physical setpoint integrates the difference between two groups of eight. For any unclipped interval its change in counts is exactly the difference in the groups' cumulative discharges. Fixed differences between cells' sustained rates can therefore move a servo toward a stop without any sensory reason. Neither more cross-connections nor a motor-specific countercommand is justified. In 01b only two of eight intact runs met both motion screens. Removing lateral contacts gave better coverage. A small number of irregular pacemakers may suffice.
+
+## Proposed mechanism
+
+[Cultured cortical pyramidal cells](https://www.nature.com/articles/nn0699_515) can change their intrinsic excitability after perturbation. [Individual neurons in rat visual cortex](https://pmc.ncbi.nlm.nih.gov/articles/PMC4809041/) show evidence of firing-rate recovery around individual set points. Those data concern much longer intervals, particular cells and different rates. The **common** reference here is an engineering hypothesis for exchangeable motor terminals. Its consequences might include a reduction in the useful information a cell can carry.
+
+Keep 01b intact and add two modulatory contacts to each of the 384 cells, independent of terminal status. Use the existing M1 modulator and the existing threshold equation. The contacts arrive on the next tick with zero electrical release. Every tonic discharge contributes +.04. Every discharge by this same cell contributes −1. For delivered tonic and self events u and s the local state changes as follows.
+
+    M1(t) = .9999 M1(t−1) + .0001 (.04 u − s)
+    effective threshold = resting threshold + .85 M0 − 180 M1
+
+M0 and all other drives are unchanged. M1 contributes +.018 to threshold per isolated self event, −.00072 per tonic event. The target is 10 Hz at a 4 ms tick. The gain gives less inhibition per event than M0 but a longer memory of uneven activity. The nominal decay time is 40 s. The 12 s test probes a transient. The exponential filter is not an exact integrator and does not guarantee a firing rate. This is local threshold regulation with η = 0. There is no estimate of movement, forced centering, task reward, shared rate statistic or learning of body structure.
+
+## Test and stopping rule
+
+Use the same seeds, two cables each, observation period, physics and all 01b controls. In the adaptation cut only the M0 contribution is removed. Add a paired cut of both new contacts. The latter must reproduce the unmodified 01b spike and physical histories. Verify M1 dynamics from the saved spikes and graded traces. Keep the [original](EXPOSURE.md) and [stricter movement](BURSTS.md) thresholds. Include zero movement as failure. Compare the median absolute net displacement / range on all 48 joint records (assign 1 to zero range) and the standard deviation in 12 s spike counts among the 96 output cells in each run. To support the drift hypothesis require both measures to fall on both harnesses in every neural seed. To qualify usable exposure require every intact run to meet both existing motion screens and a pooled median displacement / range below .5. Report all failures, contact, clipping, limits, saturation, timing and sensory cuts. Review independent oscillator and no-sensory controls before attributing benefit to the circuit. Stop after this grid. The next uncertainty is the size of **visible** consequences of the actual actions. Passing any of these checks cannot establish a learned predictor, purposeful exploration or a self-model.
+
+For 01b and 01c add a combined lateral and sensory cut. This provides the missing sensory comparator for the independent-cell control. Because ±2 counts can reflect quantization, report a ±4-count sensitivity check and the corresponding continuous-angle ±2-count criterion. These sensitivity checks supplement the primary measurements.

@@ -2,7 +2,7 @@
 
 Embodied robotics experiments running **PAULA** (a strictly local spiking neural substrate from [arterialist/neuron-model](https://github.com/arterialist/neuron-model)) on a low-cost 6-DOF **SO-ARM100** desktop robot arm and in **MuJoCo** physics simulations, with no backpropagation, no pretraining, and no GPU.
 
-PAULA layers are imported from `../neuron-model/`.
+PAULA neurons are imported from `../neuron-model/`.
 
 ## Limits of the arm experiments
 
@@ -11,6 +11,8 @@ The arm has **not demonstrated visual self-recognition or a learned body model**
 The [optical experiment](GLASS.md) gives two simulated arms a shared reflected image. The designer supplies the motor rhythms, two active axes per arm, a fixed prediction interval, a separate moving average for each command and pixel, and a preference for restoring missing light. The [experimenter compares the two bodies](SWITCH.md) in physical copies. Even perfect agreement in this comparison would leave open whether the agent learned a representation of its body or used one to act.
 
 ## Current research in simulation
+
+[Single-arm sensorimotor studies](research/mirror/README.md) separate available sensory evidence, motor-copy prediction and exploration under independently shuffled wiring. [Six-axis measurement study](research/mirror/body/MEASUREMENTS.md) · [Population experiments](research/mirror/body/MOVEMENT.md)
 
 [Which arm can PAULA move?](mirror-replay/README.md) is an offline 3D replay of simulated joint motion, neural forecasts and interventions on a single feedback event. The [mirror study](MIRROR_STUDY.md) tests which of two encoder streams the arm learns to trust. The [synchronized pair study](TWINS.md) gives the recording the same starting rhythm as the acting arm. These are proprioceptive tests in MuJoCo.
 
